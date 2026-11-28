@@ -1,19 +1,31 @@
-import { db } from "./prisma/db";
+import { getEnvs } from "@/config/envs";
+import { Server } from "@/presentation/server";
+import { WebSocketServer } from "@/presentation/websocket-server";
+import { Request, Response, Router } from "express";
+import { createServer } from "node:http";
 
-async function main() {
-  const created = await db.orm.public.User.create({
-    email: "alice@example.com",
-    name: "Alice",
+const main = () => {
+  const { PORT: port } = getEnvs();
+  const server = new Server({ port });
+
+  const httpServer = createServer(server.app);
+
+  const websocketServer = new WebSocketServer({
+    server: httpServer,
+    path: "/ws",
   });
-  console.log("Created:", created);
 
-  const users = await db.orm.public.User.all();
-  console.log("All users:", users);
+  websocketServer.start();
 
-  await db.close();
-}
+  const appRouter = Router();
 
-main().catch((error) => {
-  console.error(error);
-  process.exit(1);
-});
+  server.setRoutes(appRouter);
+
+  httpServer.listen(port, () => {
+    console.log(`Server istening on port ${port}`);
+  });
+};
+
+(async () => {
+  main();
+})();

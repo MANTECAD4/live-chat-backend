@@ -14,10 +14,8 @@
     "target": "ES2023",
     "esModuleInterop": true,
     "ignoreDeprecations": "6.0",
-    "types": [
-      "node"
-    ],
-    "typeRoots": ["src/presentation/express.d.ts"],
+    "types": ["node"],
+    "typeRoots": ["./node_modules/@types", "src/presentation/express.d.ts"],
     // For nodejs:
     // "lib": ["esnext"],
     // "types": ["node"],
@@ -48,10 +46,8 @@
     "noUncheckedSideEffectImports": true,
     "moduleDetection": "force",
     "skipLibCheck": true,
-    "resolveJsonModule": true
-    // "paths": {
-    //   "@/*": ["src/*"],
-    //   "@components/*": ["src/components/*"]
-    // }
+    "paths": {
+      "@/*": ["./src/*"]
+    }
   }
 }
