@@ -1,13 +1,12 @@
+import { AuthRoutes } from "@/presentation/auth/routes";
 import { Router } from "express";
 
 export class AppRoutes {
-  constructor() {}
+  constructor(private readonly authRoutes: AuthRoutes) {}
 
   public get routes() {
     const routes = Router();
-    routes.use("/", (req, res) => {
-      res.json("hi");
-    });
+    routes.use("/auth", this.authRoutes.routes);
     return routes;
   }
 }

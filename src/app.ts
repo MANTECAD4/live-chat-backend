@@ -3,6 +3,8 @@ import { Server } from "@/presentation/server";
 import { WebSocketServer } from "@/presentation/websocket-server";
 import { AppRoutes } from "@/presentation/router";
 import { createServer } from "node:http";
+import { AuthRoutes } from "@/presentation/auth/routes";
+import { AuthController } from "@/presentation/auth/controller";
 
 const main = () => {
   const { PORT: port } = getEnvs();
@@ -15,7 +17,9 @@ const main = () => {
     path: "/ws",
   });
 
-  const appRouter = new AppRoutes();
+  const authController = new AuthController();
+  const authRoutes = new AuthRoutes({ controller: authController });
+  const appRouter = new AppRoutes(authRoutes);
   server.setRoutes(appRouter.routes);
 
   httpServer.listen(port, () => {

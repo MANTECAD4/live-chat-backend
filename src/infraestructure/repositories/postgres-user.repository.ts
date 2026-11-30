@@ -11,6 +11,10 @@ export class PostgresUserRepository implements UserRepository {
     const user = await db.orm.public.User.first({ id });
     return user ? UserEntity.getFromObject(user) : null;
   };
+  public getByEmail = async (email: string): Promise<UserEntity | null> => {
+    const user = await db.orm.public.User.first({ email });
+    return user ? UserEntity.getFromObject(user) : null;
+  };
   public delete = async (id: string): Promise<UserEntity | null> => {
     const user = await db.orm.public.User.where({ id }).delete();
     return user ? UserEntity.getFromObject(user) : null;
