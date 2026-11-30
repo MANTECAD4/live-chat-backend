@@ -1,7 +1,7 @@
 import { getEnvs } from "@/config/envs";
 import { Server } from "@/presentation/server";
 import { WebSocketServer } from "@/presentation/websocket-server";
-import { Request, Response, Router } from "express";
+import { AppRoutes } from "@/presentation/router";
 import { createServer } from "node:http";
 
 const main = () => {
@@ -15,15 +15,13 @@ const main = () => {
     path: "/ws",
   });
 
-  websocketServer.start();
-
-  const appRouter = Router();
-
-  server.setRoutes(appRouter);
+  const appRouter = new AppRoutes();
+  server.setRoutes(appRouter.routes);
 
   httpServer.listen(port, () => {
     console.log(`Server istening on port ${port}`);
   });
+  websocketServer.start();
 };
 
 (async () => {
