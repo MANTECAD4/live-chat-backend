@@ -1,8 +1,0 @@
-// use prisma-8
-
-model User {
-  id    Uuid     @id 
-  email String  @unique
-  name  String
-  password String
-}

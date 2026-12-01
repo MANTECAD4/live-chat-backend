@@ -1,3 +1,4 @@
+import { Entity, Column, PrimaryColumn } from "typeorm";
 interface Params {
   id: string;
   name: string;
@@ -5,12 +6,30 @@ interface Params {
   password: string;
 }
 
-export class UserEntity {
+@Entity()
+export class User {
+  @PrimaryColumn("uuid")
   public readonly id: string;
+
+  @Column({ length: 50, type: "varchar" })
   public readonly name: string;
+
+  @Column("varchar")
   public readonly email: string;
-  public readonly password: string;
-  constructor(params: Params) {
+
+  @Column("varchar")
+  readonly password: string;
+  @Column("bigint", {
+    default: Date.now(),
+    transformer: {
+      to: (value: number) => value,
+      from: (value: string) => Number(value),
+    },
+  })
+  readonly createdAt: number;
+
+  private constructor(params?: Params) {
+    if (!params) return;
     const { id, name, email, password } = params;
     this.id = id;
     this.name = name;
@@ -18,8 +37,8 @@ export class UserEntity {
     this.password = password;
   }
 
-  static getFromObject = (object: Record<string, any>): UserEntity => {
+  static getFromObject = (object: Record<string, any>): User => {
     const { id, name, email, password } = object;
-    return new UserEntity({ id, email, name, password });
+    return new User({ id, email, name, password });
   };
 }
