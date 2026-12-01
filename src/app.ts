@@ -11,6 +11,7 @@ import { BycryptHasher, JwtProvider } from "@/infraestructure/services";
 import { initPostgres } from "@/config/init-postgres";
 import { Router } from "express";
 import { PostgresUserRepository } from "@/infraestructure/repositories/postgres-user.repository";
+import { AuthMiddlewares } from "@/presentation/auth/middlewares";
 
 const main = async () => {
   const { PORT } = getEnvs();
@@ -34,7 +35,11 @@ const main = async () => {
     userRepository,
   });
   const authController = new AuthController(registerUseCase);
-  const authRoutes = new AuthRoutes({ controller: authController });
+  const authMiddlewares = new AuthMiddlewares();
+  const authRoutes = new AuthRoutes({
+    controller: authController,
+    authMiddlewares,
+  });
   const appRouter = new AppRoutes(authRoutes);
   server.setRoutes(appRouter.routes);
 

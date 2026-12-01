@@ -1,43 +1,39 @@
 import { Request, Response } from "express";
 
 export enum ErrorCodes {
-  "UNAUTHORIZED" = "UNAUTHORIZED",
-  "FORBIDDEN" = "FORBIDDEN",
-  "BAD_REQUEST" = "BAD_REQUEST",
-  "NOT_FOUND" = "NOT_FOUND",
-  "INTERNAL_ERROR" = "INTERNAL_ERROR",
+  UNAUTHORIZED = "UNAUTHORIZED",
+  FORBIDDEN = "FORBIDDEN",
+  BAD_REQUEST = "BAD_REQUEST",
+  NOT_FOUND = "NOT_FOUND",
+  INTERNAL_ERROR = "INTERNAL_ERROR",
 
-  "MALFORMED_ENTITY" = "MALFORMED_ENTITY",
+  MALFORMED_ENTITY = "MALFORMED_ENTITY",
 
-  "EXPIRED_TOKEN" = "EXPIRED_TOKEN",
-  "INVALID_TOKEN" = "INVALID_TOKEN",
+  EXPIRED_TOKEN = "EXPIRED_TOKEN",
+  INVALID_TOKEN = "INVALID_TOKEN",
 
-  "ALREADY_REGISTERED" = "ALREADY_REGISTERED",
-  "INVALID_DATA" = "INVALID_DATA",
+  ALREADY_REGISTERED = "ALREADY_REGISTERED",
+  INVALID_DATA = "INVALID_DATA",
 
   MISSING_SESSION = "MISSING_SESSION",
   BAD_SESSION = "BAD_SESSION",
   SESSION_REVOKED = "SESSION_REVOKED",
 }
 
-type ErrorDetails = Record<string, string[] | undefined>;
-
 interface ErrorProps {
   statusCode: number;
   title: string;
   message: string;
   code: ErrorCodes;
-  details: ErrorDetails | null;
+  details: string | null;
 }
-
-type VariableErrorProps = Omit<ErrorProps, "statusCode">;
 
 export class CustomError extends Error {
   public readonly statusCode: number;
   public readonly title: string;
   public readonly message: string;
   public readonly code: ErrorCodes;
-  private readonly details: ErrorDetails | null;
+  private readonly details: string | null;
   private constructor(props: ErrorProps) {
     const { statusCode, title, message, code, details } = props;
     super(message);
@@ -48,11 +44,11 @@ export class CustomError extends Error {
     this.details = details;
   }
 
-  public static badRequest(props: VariableErrorProps) {
+  public static badRequest(props: Omit<ErrorProps, "statusCode">) {
     const { title, message, details, code } = props;
     return new CustomError({ statusCode: 400, message, code, title, details });
   }
-  public static unauthorized(props: VariableErrorProps) {
+  public static unauthorized(props: Omit<ErrorProps, "statusCode">) {
     const { title, message, details, code } = props;
     return new CustomError({
       statusCode: 401,
@@ -62,7 +58,7 @@ export class CustomError extends Error {
       details,
     });
   }
-  public static forbidden(props: VariableErrorProps) {
+  public static forbidden(props: Omit<ErrorProps, "statusCode">) {
     const { title, message, details, code } = props;
     return new CustomError({
       statusCode: 403,
@@ -72,7 +68,7 @@ export class CustomError extends Error {
       details,
     });
   }
-  public static notFound(props: VariableErrorProps) {
+  public static notFound(props: Omit<ErrorProps, "statusCode">) {
     const { title, message, details, code } = props;
     return new CustomError({
       statusCode: 404,

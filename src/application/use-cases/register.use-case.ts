@@ -18,6 +18,7 @@ export class RegisterUseCase {
   private readonly strongHasher: HasherService;
   private readonly tokenProvider: TokenProvider;
   private readonly accessTokenDuration: number;
+
   constructor(params: Params) {
     const { strongHasher, userRepository, tokenProvider, accessTokenDuration } =
       params;
@@ -26,6 +27,7 @@ export class RegisterUseCase {
     this.strongHasher = strongHasher;
     this.accessTokenDuration = accessTokenDuration;
   }
+
   public execute = async (data: RegisterDto) => {
     const userRegistered = await this.userRepository.getByEmail(data.email);
     if (userRegistered) {
@@ -51,7 +53,6 @@ export class RegisterUseCase {
       { sub: { id }, type: "access" },
       this.accessTokenDuration,
     );
-    console.log({ date: new Date(rest.createdAt), createdAt: rest.createdAt });
     return {
       accessToken,
       user: rest,
