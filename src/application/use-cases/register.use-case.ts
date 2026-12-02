@@ -9,26 +9,22 @@ interface Params {
   userRepository: UserRepository;
   strongHasher: HasherService;
   tokenProvider: TokenProvider;
-  accessTokenDuration: number;
-  // TODO: add websocket message sender to notify other users that somebody joined
+  // TODO: add websocket message-sender to notify other users that somebody joined
 }
 
 export class RegisterUseCase {
   private readonly userRepository: UserRepository;
   private readonly strongHasher: HasherService;
   private readonly tokenProvider: TokenProvider;
-  private readonly accessTokenDuration: number;
 
   constructor(params: Params) {
-    const { strongHasher, userRepository, tokenProvider, accessTokenDuration } =
-      params;
+    const { strongHasher, userRepository, tokenProvider } = params;
     this.userRepository = userRepository;
     this.tokenProvider = tokenProvider;
     this.strongHasher = strongHasher;
-    this.accessTokenDuration = accessTokenDuration;
   }
 
-  public execute = async (data: RegisterDto) => {
+  public execute = async (data: RegisterDto, accessTokenDuration: number) => {
     const userRegistered = await this.userRepository.getByEmail(data.email);
     if (userRegistered) {
       throw CustomError.badRequest({
@@ -51,7 +47,7 @@ export class RegisterUseCase {
 
     const accessToken = this.tokenProvider.generate(
       { sub: { id }, type: "access" },
-      this.accessTokenDuration,
+      accessTokenDuration,
     );
     return {
       accessToken,

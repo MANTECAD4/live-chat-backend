@@ -2,7 +2,9 @@ import "dotenv/config";
 import { get } from "env-var";
 
 export const getEnvs = () => ({
+  ACCESS_TOKEN_DURATION: get("ACCESS_TOKEN_DURATION").required().asInt(),
   PORT: get("PORT").required().asPortNumber(),
+  TOKEN_SECRET: get("TOKEN_SECRET").required().asString(),
   POSTGRES_USER: get("POSTGRES_USER").required().asString(),
   POSTGRES_DB: get("POSTGRES_DB").required().asString(),
   POSTGRES_PORT: get("POSTGRES_PORT").required().asPortNumber(),

@@ -22,7 +22,11 @@ export class AuthRoutes {
       [this.authMiddlewares.registerDataValidation],
       this.controller.register,
     );
-    router.post("/login", this.controller.login);
+    router.post(
+      "/login",
+      [this.authMiddlewares.loginDataValidation],
+      this.controller.login,
+    );
     router.post("/logout", this.controller.logout);
 
     return router;

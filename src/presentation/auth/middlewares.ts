@@ -1,4 +1,4 @@
-import { RegisterSchema } from "@/application/dtos/user.dtos";
+import { LoginSchema, RegisterSchema } from "@/application/dtos/user.dtos";
 import {
   dataValidationMiddlewareFactory,
   RequestValidationTarget,
@@ -10,6 +10,11 @@ export class AuthMiddlewares {
   public registerDataValidation = dataValidationMiddlewareFactory(
     RegisterSchema,
     "Registry failed due to invalid user data",
+    RequestValidationTarget.BODY,
+  );
+  public loginDataValidation = dataValidationMiddlewareFactory(
+    LoginSchema,
+    "Login failed due to invalid user data",
     RequestValidationTarget.BODY,
   );
 }
