@@ -3,6 +3,9 @@ import "reflect-metadata";
 import { DataSource } from "typeorm";
 import { User } from "@/domain/entities/user.entity";
 import { getEnvs } from "@/config/envs";
+import { Group } from "@/domain/entities/group.entity";
+import { GroupMessage } from "@/domain/entities/group-message.entity";
+import { PrivateMessage } from "@/domain/entities/private-message.entity";
 
 const {
   POSTGRES_DB,
@@ -18,7 +21,7 @@ export const AppDataSource = new DataSource({
   username: POSTGRES_USER,
   password: POSTGRES_PASSWORD,
   database: POSTGRES_DB,
-  entities: [User],
+  entities: [User, Group, GroupMessage, PrivateMessage],
   synchronize: true,
   logging: false,
 });

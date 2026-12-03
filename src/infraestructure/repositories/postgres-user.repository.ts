@@ -1,12 +1,13 @@
+import { RegisterDto } from "@/application/dtos/user.dtos";
 import { AppDataSource } from "@/config/init-postgres";
 import { User } from "@/domain/entities/user.entity";
 import { UserRepository } from "@/domain/repositories/user.repository";
 
 export class PostgresUserRepository implements UserRepository {
-  public register = async (data: User): Promise<User> => {
-    await AppDataSource.manager.save(data);
-
-    return data;
+  public register = async (data: RegisterDto): Promise<User> => {
+    const user = AppDataSource.manager.create(User, { ...data });
+    await AppDataSource.manager.save(user);
+    return user;
   };
   public getById = async (id: string): Promise<User | null> => {
     const user = await AppDataSource.manager.findOneBy(User, { id });

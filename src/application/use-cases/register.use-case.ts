@@ -1,5 +1,4 @@
 import { RegisterDto } from "@/application/dtos/user.dtos";
-import { User } from "@/domain/entities/user.entity";
 import { CustomError, ErrorCodes } from "@/domain/errors/custom-error";
 import { UserRepository } from "@/domain/repositories/user.repository";
 import { HasherService } from "@/domain/services/hasher.service";
@@ -37,13 +36,10 @@ export class RegisterUseCase {
 
     const id = crypto.randomUUID();
     const hashedPassword = await this.strongHasher.hash(data.password);
-    const { password, ...rest } = await this.userRepository.register(
-      User.getFromObject({
-        ...data,
-        id,
-        password: hashedPassword,
-      }),
-    );
+    const { password, ...rest } = await this.userRepository.register({
+      ...data,
+      password: hashedPassword,
+    });
 
     const accessToken = this.tokenProvider.generate(
       { sub: { id }, type: "access" },

@@ -1,44 +1,43 @@
-import { Entity, Column, PrimaryColumn } from "typeorm";
-interface Params {
-  id: string;
-  name: string;
-  email: string;
-  password: string;
-}
+import { GroupMessage } from "@/domain/entities/group-message.entity";
+import { Group } from "@/domain/entities/group.entity";
+import { PrivateMessage } from "@/domain/entities/private-message.entity";
+import {
+  Entity,
+  Column,
+  CreateDateColumn,
+  OneToMany,
+  ManyToMany,
+  JoinTable,
+  PrimaryGeneratedColumn,
+} from "typeorm";
 
 @Entity()
 export class User {
-  @PrimaryColumn("uuid")
-  public readonly id: string;
+  @PrimaryGeneratedColumn("uuid")
+  id: string;
 
   @Column({ length: 50, type: "varchar" })
-  public readonly name: string;
+  name: string;
 
-  @Column("varchar")
-  public readonly email: string;
+  @Column({ type: "varchar" })
+  email: string;
 
-  @Column("varchar")
-  readonly password: string;
-  @Column("bigint", {
-    default: Date.now(),
-    transformer: {
-      to: (value: number) => value,
-      from: (value: string) => Number(value),
-    },
-  })
-  readonly createdAt: number;
+  @Column({ type: "varchar" })
+  password: string;
 
-  private constructor(params?: Params) {
-    if (!params) return;
-    const { id, name, email, password } = params;
-    this.id = id;
-    this.name = name;
-    this.email = email;
-    this.password = password;
-  }
+  @CreateDateColumn({ type: "timestamp", name: "created_at" })
+  createdAt: Date;
 
-  static getFromObject = (object: Record<string, any>): User => {
-    const { id, name, email, password } = object;
-    return new User({ id, email, name, password });
-  };
+  @ManyToMany(() => Group)
+  @JoinTable()
+  groups: Group[];
+
+  @OneToMany(() => GroupMessage, (groupMessage) => groupMessage.sender)
+  sentGroupMessages: GroupMessage[];
+
+  @OneToMany(() => PrivateMessage, (privateMessage) => privateMessage.sender)
+  sentPrivateMessages: PrivateMessage[];
+
+  @OneToMany(() => PrivateMessage, (privateMessage) => privateMessage.reciever)
+  recievedPrivateMessages: PrivateMessage[];
 }
