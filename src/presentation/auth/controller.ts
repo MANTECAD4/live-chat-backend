@@ -25,7 +25,7 @@ export class AuthController {
       );
       res.cookie("accessToken", accessToken, {
         httpOnly: true,
-        secure: true,
+        secure: false, // !TODO: Change to true on prod
         sameSite: "none",
         maxAge: this.accessTokenDuration * 60 * 1000,
         path: "/",
@@ -47,7 +47,7 @@ export class AuthController {
       );
       res.cookie("accessToken", accessToken, {
         httpOnly: true,
-        secure: true,
+        secure: false, // !TODO: Change to true on prod
         sameSite: "none",
         maxAge: this.accessTokenDuration * 60 * 1000,
         path: "/",

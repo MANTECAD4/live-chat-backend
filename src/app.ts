@@ -16,10 +16,10 @@ const main = async () => {
   const { PORT, ACCESS_TOKEN_DURATION, TOKEN_SECRET } = getEnvs();
   const appWebsocketServer = new AppWebSocketServer({
     path: "/ws",
+    port: PORT + 1,
   });
   const appServer = new AppServer({
     port: PORT,
-    wss: appWebsocketServer.wss_instance,
   });
 
   const strongHasher = new BycryptHasher();
@@ -42,7 +42,7 @@ const main = async () => {
     loginUseCase,
     ACCESS_TOKEN_DURATION,
   );
-  const authMiddlewares = new AuthMiddlewares();
+  const authMiddlewares = new AuthMiddlewares(tokenProvider, userRepository);
   const authRoutes = new AuthRoutes({
     controller: authController,
     authMiddlewares,
@@ -51,6 +51,7 @@ const main = async () => {
   appServer.setRoutes(appRouter.routes);
 
   await initPostgres();
+  appWebsocketServer.start();
   appServer.start();
 };
 
