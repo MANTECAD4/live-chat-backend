@@ -2,6 +2,7 @@ import { User } from "@/domain/entities/user.entity";
 import {
   Column,
   CreateDateColumn,
+  DeleteDateColumn,
   Entity,
   JoinColumn,
   ManyToOne,
@@ -27,6 +28,9 @@ export class PrivateMessage {
 
   @CreateDateColumn({ type: "timestamp", name: "updated_at" })
   updatedAt: Date;
+
+  @DeleteDateColumn({ name: "deleted_at" })
+  deletedAt?: Date;
 
   @ManyToOne(() => User, (user) => user.sentPrivateMessages)
   @JoinColumn({ name: "sender_id" })

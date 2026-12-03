@@ -9,6 +9,7 @@ import {
   ManyToMany,
   JoinTable,
   PrimaryGeneratedColumn,
+  DeleteDateColumn,
 } from "typeorm";
 
 @Entity()
@@ -27,6 +28,9 @@ export class User {
 
   @CreateDateColumn({ type: "timestamp", name: "created_at" })
   createdAt: Date;
+
+  @DeleteDateColumn({ name: "deleted_at" })
+  deletedAt?: Date;
 
   @ManyToMany(() => Group)
   @JoinTable()

@@ -9,15 +9,22 @@ export class PostgresUserRepository implements UserRepository {
     await AppDataSource.manager.save(user);
     return user;
   };
+
   public getById = async (id: string): Promise<User | null> => {
     const user = await AppDataSource.manager.findOneBy(User, { id });
     return user;
   };
+
   public getByEmail = async (email: string): Promise<User | null> => {
     const user = await AppDataSource.manager.findOneBy(User, { email });
     return user;
   };
+
   public delete = async (id: string): Promise<void> => {
-    await AppDataSource.manager.delete(User, { id });
+    await AppDataSource.getRepository(User)
+      .createQueryBuilder()
+      .softDelete()
+      .where("id = :id", { id })
+      .execute();
   };
 }

@@ -3,6 +3,7 @@ import { User } from "@/domain/entities/user.entity";
 import {
   Column,
   CreateDateColumn,
+  DeleteDateColumn,
   Entity,
   JoinColumn,
   ManyToOne,
@@ -29,6 +30,9 @@ export class GroupMessage {
 
   @UpdateDateColumn({ type: "timestamp", name: "updated_at" })
   updatedAt: Date;
+
+  @DeleteDateColumn({ name: "deleted_at" })
+  deletedAt?: Date;
 
   @ManyToOne(() => User, (user) => user.sentGroupMessages)
   @JoinColumn({ name: "sender_id" })
