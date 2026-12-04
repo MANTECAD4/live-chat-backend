@@ -13,14 +13,8 @@ import { AuthMiddlewares } from "@/presentation/auth/middlewares";
 import { LoginUseCase } from "@/application/use-cases/login.use-case";
 
 const main = async () => {
-  const { PORT, ACCESS_TOKEN_DURATION, TOKEN_SECRET } = getEnvs();
-  const appWebsocketServer = new AppWebSocketServer({
-    path: "/ws",
-    port: PORT + 1,
-  });
-  const appServer = new AppServer({
-    port: PORT,
-  });
+  const { REST_PORT, WSS_PORT, ACCESS_TOKEN_DURATION, TOKEN_SECRET } =
+    getEnvs();
 
   const strongHasher = new BycryptHasher();
   const tokenProvider = new JwtProvider(TOKEN_SECRET);
@@ -48,6 +42,15 @@ const main = async () => {
     authMiddlewares,
   });
   const appRouter = new AppRoutes(authRoutes);
+
+  const appWebsocketServer = new AppWebSocketServer({
+    port: WSS_PORT,
+    tokenProvider,
+    userRepository,
+  });
+  const appServer = new AppServer({
+    port: REST_PORT,
+  });
   appServer.setRoutes(appRouter.routes);
 
   await initPostgres();

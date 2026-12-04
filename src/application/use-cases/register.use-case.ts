@@ -42,7 +42,7 @@ export class RegisterUseCase {
     });
 
     const accessToken = this.tokenProvider.generate(
-      { sub: { id }, type: "access" },
+      { sub: { id, name: data.name, email: data.email }, type: "access" },
       accessTokenDuration,
     );
     return {

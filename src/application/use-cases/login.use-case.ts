@@ -48,7 +48,7 @@ export class LoginUseCase {
 
     const accessToken = this.tokenProvider.generate(
       {
-        sub: { id: user.id },
+        sub: { id: user.id, name: user.name, email: user.email },
         type: "access",
       },
       accessTokenDuration,

@@ -7,7 +7,7 @@ export const TokenTimersSchema = z.object({
 export type TokenTimers = z.infer<typeof TokenTimersSchema>;
 
 export const AccessTokenPayloadSchema = z.object({
-  sub: z.object({ id: z.uuidv4() }),
+  sub: z.object({ id: z.uuidv4(), name: z.string(), email: z.email() }),
   type: z.enum(["access"]),
 });
 
