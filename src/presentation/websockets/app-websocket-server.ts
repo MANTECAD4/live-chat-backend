@@ -3,9 +3,11 @@ import http from "node:http";
 import * as cookie from "cookie";
 import { TokenProvider } from "@/domain/services/token-provider.service";
 import { AccessTokenPayloadSchema } from "@/application/dtos/token.dto";
-import { UserRepository } from "../domain/repositories/user.repository";
+import { UserRepository } from "../../domain/repositories/user.repository";
+import { WebSocketController } from "@/presentation/websockets/controller";
 interface Params {
   port: number;
+  controller: WebSocketController;
   tokenProvider: TokenProvider;
   userRepository: UserRepository;
 }
@@ -18,6 +20,7 @@ export class AppWebSocketServer {
   private readonly port: number;
   private readonly tokenProvider: TokenProvider;
   private readonly userRepository: UserRepository;
+  private readonly controller: WebSocketController;
 
   constructor(params: Params) {
     const { port, tokenProvider, userRepository } = params;
@@ -35,7 +38,7 @@ export class AppWebSocketServer {
       ws.on("close", () => {
         console.log("client disconnected");
       });
-      ws.on("open", () => {
+      ws.on("message", (_rawRequestMessage: string) => {
         console.log("client joined");
       });
     });

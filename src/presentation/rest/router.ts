@@ -1,4 +1,4 @@
-import { AuthRoutes } from "@/presentation/auth/routes";
+import { AuthRoutes } from "@/presentation/rest/auth/routes";
 import { Router } from "express";
 
 export class AppRoutes {

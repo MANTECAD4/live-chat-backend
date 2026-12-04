@@ -7,7 +7,7 @@ import { verifyJwtError } from "@/infraestructure/services/verify-jwt-error.serv
 import {
   dataValidationMiddlewareFactory,
   RequestValidationTarget,
-} from "@/presentation/shared/dataValidationMiddlewareFactory";
+} from "@/presentation/rest/shared/dataValidationMiddlewareFactory";
 import { NextFunction, Request, Response } from "express";
 
 export class AuthMiddlewares {

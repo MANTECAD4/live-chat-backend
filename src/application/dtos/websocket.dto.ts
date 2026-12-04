@@ -4,13 +4,13 @@ import z from "zod";
 export type WebSocketPayload = Pick<User, "id" | "name" | "email">;
 //! REQUESTS
 export enum RequestType {
-  REGISTER_USER = "REGISTER_USER",
+  LOGIN_USER = "LOGIN_USER",
 }
 
 export const WebSocketRequestSchema = z.discriminatedUnion("type", [
   z.object({
-    type: z.literal(RequestType.REGISTER_USER),
-    payload: z.object({ user: z.instanceof(User) }),
+    type: z.literal(RequestType.LOGIN_USER),
+    payload: z.null().optional(),
   }),
 ]);
 
@@ -18,10 +18,15 @@ export type WebSocketRequest = z.infer<typeof WebSocketRequestSchema>;
 
 //! RESPONSES
 export enum ResponseType {
-  USER_JOINED = "USER_JOINED",
+  USER_LOGGED = "USER_LOGGED",
 }
 
-export type WebSocketResponse = {
-  type: ResponseType.USER_JOINED;
+export type WebSocketResponseMessage = {
+  type: ResponseType.USER_LOGGED;
   payload: Pick<User, "id" | "name" | "email">;
 };
+
+export interface WebSocketResponse {
+  personal: WebSocketResponseMessage[];
+  broadcast: WebSocketResponseMessage[];
+}

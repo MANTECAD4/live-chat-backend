@@ -1,15 +1,15 @@
 import "reflect-metadata";
 import { getEnvs } from "@/config/envs";
-import { AppServer } from "@/presentation/app-server";
-import { AppWebSocketServer } from "@/presentation/app-websocket-server";
-import { AppRoutes } from "@/presentation/router";
-import { AuthRoutes } from "@/presentation/auth/routes";
-import { AuthController } from "@/presentation/auth/controller";
+import { AppServer } from "@/presentation/rest/app-server";
+import { AppWebSocketServer } from "@/presentation/websockets/app-websocket-server";
+import { AppRoutes } from "@/presentation/rest/router";
+import { AuthRoutes } from "@/presentation/rest/auth/routes";
+import { AuthController } from "@/presentation/rest/auth/controller";
 import { RegisterUseCase } from "@/application/use-cases/register.use-case";
 import { BycryptHasher, JwtProvider } from "@/infraestructure/services";
 import { initPostgres } from "@/config/init-postgres";
 import { PostgresUserRepository } from "@/infraestructure/repositories/postgres-user.repository";
-import { AuthMiddlewares } from "@/presentation/auth/middlewares";
+import { AuthMiddlewares } from "@/presentation/rest/auth/middlewares";
 import { LoginUseCase } from "@/application/use-cases/login.use-case";
 
 const main = async () => {

@@ -15,7 +15,11 @@
     "esModuleInterop": true,
     "ignoreDeprecations": "6.0",
     "types": ["node"],
-    "typeRoots": ["./node_modules/@types", "src/presentation/express.d.ts"],
+    "typeRoots": [
+      "./node_modules/@types",
+      "src/presentation/rest/express.d.ts",
+      "src/presentation/websockets/ws.d.ts"
+    ],
     // For nodejs:
     // "lib": ["esnext"],
     // "types": ["node"],

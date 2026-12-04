@@ -1,6 +1,6 @@
 import { Router } from "express";
 import { AuthController } from "./controller";
-import { AuthMiddlewares } from "@/presentation/auth/middlewares";
+import { AuthMiddlewares } from "@/presentation/rest/auth/middlewares";
 
 interface ClassDependencies {
   controller: AuthController;
