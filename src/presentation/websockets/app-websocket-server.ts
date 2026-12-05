@@ -1,18 +1,21 @@
-import WebSocket, { WebSocketServer } from "ws";
+import { WebSocketServer } from "ws";
 import http from "node:http";
 import * as cookie from "cookie";
 import { TokenProvider } from "@/domain/services/token-provider.service";
 import { AccessTokenPayloadSchema } from "@/application/dtos/token.dto";
 import { UserRepository } from "../../domain/repositories/user.repository";
 import { WebSocketController } from "@/presentation/websockets/controller";
+import {
+  WebSocketRequest,
+  WebSocketRequestSchema,
+} from "@/application/dtos/websocket.dto";
 interface Params {
   port: number;
-  controller: WebSocketController;
   tokenProvider: TokenProvider;
   userRepository: UserRepository;
 }
 
-export type MessageHandler = (type: string, payload: any) => void;
+export type ChatNotifier = (request: WebSocketRequest) => void;
 
 export class AppWebSocketServer {
   private readonly wss: WebSocketServer;
@@ -28,23 +31,12 @@ export class AppWebSocketServer {
     this.tokenProvider = tokenProvider;
     this.userRepository = userRepository;
     this.wss = new WebSocketServer({ noServer: true });
+    this.controller = new WebSocketController(this.wss);
+    this.setWebSocketAuthentication();
     this.configureWss();
-    this.configureServer();
   }
 
-  private configureWss = () => {
-    this.wss.on("connection", (ws) => {
-      console.log(`User ${ws.user?.name} connected`);
-      ws.on("close", () => {
-        console.log("client disconnected");
-      });
-      ws.on("message", (_rawRequestMessage: string) => {
-        console.log("client joined");
-      });
-    });
-  };
-
-  private configureServer = () => {
+  private setWebSocketAuthentication = () => {
     this.server.on("upgrade", (req, socket, head) => {
       this.wss.handleUpgrade(req, socket, head, async (ws) => {
         try {
@@ -92,12 +84,39 @@ export class AppWebSocketServer {
     });
   };
 
-  public messageHandler: MessageHandler = (type: string, payload: any) => {
-    this.wss.clients.forEach((client) => {
-      if (client.readyState === WebSocket.OPEN) {
-        client.send(JSON.stringify({ type, payload }));
-      }
+  private configureWss = () => {
+    this.wss.on("connection", (ws) => {
+      console.log(`User ${ws.user?.name} connected`);
+      ws.on("close", () => {
+        console.log("client disconnected");
+      });
+      ws.on("message", async (rawRequestMessage: string) => {
+        try {
+          const request = JSON.parse(rawRequestMessage);
+          const { data: checkedRequest, error } =
+            WebSocketRequestSchema.safeParse(request);
+          if (error) {
+            const errorMessage = {
+              type: "ERROR",
+              message: "Invalid format for request message",
+            };
+            ws.send(JSON.stringify(errorMessage));
+            return;
+          }
+          await this.controller.handleMessage(checkedRequest);
+        } catch (error) {
+          const errorMessage = {
+            type: "ERROR",
+            message: "Something went worng while handling your request",
+          };
+          ws.send(JSON.stringify(errorMessage));
+        }
+      });
     });
+  };
+
+  public chatNotifier: ChatNotifier = async (request: WebSocketRequest) => {
+    await this.controller.handleMessage(request);
   };
 
   public start = () => {
