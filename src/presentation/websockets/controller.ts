@@ -5,7 +5,7 @@ import {
   WebSocketRequest,
   WebSocketResponseMessage,
 } from "@/application/dtos/websocket.dto";
-import { WebSocketServer } from "ws";
+import WebSocket, { WebSocketServer } from "ws";
 
 export class WebSocketController {
   constructor(private readonly wss: WebSocketServer) {}
@@ -13,6 +13,10 @@ export class WebSocketController {
     switch (request.type) {
       case RequestType.LOGIN: {
         this.handleLogin(request.payload);
+        break;
+      }
+      case RequestType.LOGOUT: {
+        this.handleLogout(request.payload);
         break;
       }
     }
@@ -29,5 +33,23 @@ export class WebSocketController {
         client.send(JSON.stringify(userLoggedInMessage));
       }
     });
+  };
+  private handleLogout = (payload: LoginPayload) => {
+    const userLoggedInMessage: WebSocketResponseMessage = {
+      type: ResponseType.USER_LOGGED_OUT,
+      payload,
+    };
+
+    let senderWs: WebSocket | null = null;
+    this.wss.clients.forEach((client) => {
+      if (client.user!.id === payload.id) {
+        senderWs = client;
+        return;
+      }
+      client.send(JSON.stringify(userLoggedInMessage));
+    });
+    if (senderWs !== null) {
+      this.wss.clients.delete(senderWs);
+    }
   };
 }

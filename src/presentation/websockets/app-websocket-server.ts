@@ -6,6 +6,7 @@ import { AccessTokenPayloadSchema } from "@/application/dtos/token.dto";
 import { UserRepository } from "../../domain/repositories/user.repository";
 import { WebSocketController } from "@/presentation/websockets/controller";
 import {
+  RequestType,
   WebSocketRequest,
   WebSocketRequestSchema,
 } from "@/application/dtos/websocket.dto";
@@ -88,7 +89,11 @@ export class AppWebSocketServer {
     this.wss.on("connection", (ws) => {
       console.log(`User ${ws.user?.name} connected`);
       ws.on("close", () => {
-        console.log("client disconnected");
+        console.log(`User ${ws.user?.name} disconnected`);
+        this.chatNotifier({
+          type: RequestType.LOGOUT,
+          payload: { id: ws.user!.id, name: ws.user!.name },
+        });
       });
       ws.on("message", async (rawRequestMessage: string) => {
         try {
