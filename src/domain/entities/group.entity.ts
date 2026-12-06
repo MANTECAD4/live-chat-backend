@@ -22,9 +22,9 @@ export class Group {
 
   @UpdateDateColumn({ type: "timestamp", name: "updated_at" })
   updatedAt: number;
-  
-      @DeleteDateColumn({ name: "deleted_at" })
-      deletedAt?: Date;
+
+  @DeleteDateColumn({ name: "deleted_at" })
+  deletedAt?: Date;
 
   @OneToMany(() => GroupMessage, (groupMessage) => groupMessage.group)
   groupMessages: GroupMessage[];

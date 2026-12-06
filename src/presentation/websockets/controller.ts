@@ -3,12 +3,63 @@ import {
   RequestType,
   ResponseType,
   WebSocketRequest,
+  WebSocketRequestSchema,
   WebSocketResponseMessage,
 } from "@/application/dtos/websocket.dto";
 import WebSocket, { WebSocketServer } from "ws";
 
+interface Params {
+  wss: WebSocketServer;
+}
+
+export type ChatNotifier = (request: WebSocketRequest) => void;
+
 export class WebSocketController {
-  constructor(private readonly wss: WebSocketServer) {}
+  private readonly wss: WebSocketServer;
+  constructor(params: Params) {
+    const { wss } = params;
+    this.wss = wss;
+    this.configureWss();
+  }
+
+  private configureWss = () => {
+    this.wss.on("connection", (ws) => {
+      console.log(`User ${ws.user?.name} connected`);
+      ws.on("close", () => {
+        console.log(`User ${ws.user?.name} disconnected`);
+        this.chatNotifier({
+          type: RequestType.LOGOUT,
+          payload: { id: ws.user!.id, name: ws.user!.name },
+        });
+      });
+      ws.on("message", async (rawRequestMessage: string) => {
+        try {
+          const request = JSON.parse(rawRequestMessage);
+          const { data: checkedRequest, error } =
+            WebSocketRequestSchema.safeParse(request);
+          if (error) {
+            const errorMessage = {
+              type: "ERROR",
+              message: "Invalid format for request message",
+            };
+            ws.send(JSON.stringify(errorMessage));
+            return;
+          }
+          await this.handleMessage(checkedRequest);
+        } catch (error) {
+          const errorMessage = {
+            type: "ERROR",
+            message: "Something went worng while handling your request",
+          };
+          ws.send(JSON.stringify(errorMessage));
+        }
+      });
+    });
+  };
+
+  public chatNotifier: ChatNotifier = async (request: WebSocketRequest) => {
+    await this.handleMessage(request);
+  };
   public handleMessage = async (request: WebSocketRequest): Promise<void> => {
     switch (request.type) {
       case RequestType.LOGIN: {
@@ -34,6 +85,7 @@ export class WebSocketController {
       }
     });
   };
+
   private handleLogout = (payload: LoginPayload) => {
     const userLoggedInMessage: WebSocketResponseMessage = {
       type: ResponseType.USER_LOGGED_OUT,
