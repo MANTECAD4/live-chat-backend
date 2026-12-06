@@ -6,19 +6,23 @@ import {
   WebSocketRequestSchema,
   WebSocketResponseMessage,
 } from "@/application/dtos/websocket.dto";
+import { UserLoggedUseCase } from "@/application/use-cases/websocket/user-logged.use-case";
 import WebSocket, { WebSocketServer } from "ws";
 
 interface Params {
   wss: WebSocketServer;
+  userLoggedUseCase: UserLoggedUseCase;
 }
 
 export type ChatNotifier = (request: WebSocketRequest) => void;
 
 export class WebSocketController {
   private readonly wss: WebSocketServer;
+  private readonly userLoggedUseCase: UserLoggedUseCase;
   constructor(params: Params) {
-    const { wss } = params;
+    const { wss, userLoggedUseCase } = params;
     this.wss = wss;
+    this.userLoggedUseCase = userLoggedUseCase;
     this.configureWss();
   }
 
@@ -49,7 +53,7 @@ export class WebSocketController {
         } catch (error) {
           const errorMessage = {
             type: "ERROR",
-            message: "Something went worng while handling your request",
+            message: "Something went wrong while handling your request: ${}",
           };
           ws.send(JSON.stringify(errorMessage));
         }
@@ -63,7 +67,7 @@ export class WebSocketController {
   public handleMessage = async (request: WebSocketRequest): Promise<void> => {
     switch (request.type) {
       case RequestType.LOGIN: {
-        this.handleLogin(request.payload);
+        await this.userLoggedUseCase.execute(request.payload);
         break;
       }
       case RequestType.LOGOUT: {
@@ -73,18 +77,18 @@ export class WebSocketController {
     }
   };
 
-  private handleLogin = (payload: LoginPayload) => {
-    const userLoggedInMessage: WebSocketResponseMessage = {
-      type: ResponseType.USER_LOGGED,
-      payload,
-    };
+  // private handleLogin = (payload: LoginPayload) => {
+  //   const userLoggedInMessage: WebSocketResponseMessage = {
+  //     type: ResponseType.USER_LOGGED,
+  //     payload,
+  //   };
 
-    this.wss.clients.forEach((client) => {
-      if (client.user!.id !== payload.id) {
-        client.send(JSON.stringify(userLoggedInMessage));
-      }
-    });
-  };
+  //   this.wss.clients.forEach((client) => {
+  //     if (client.user!.id !== payload.id) {
+  //       client.send(JSON.stringify(userLoggedInMessage));
+  //     }
+  //   });
+  // };
 
   private handleLogout = (payload: LoginPayload) => {
     const userLoggedInMessage: WebSocketResponseMessage = {

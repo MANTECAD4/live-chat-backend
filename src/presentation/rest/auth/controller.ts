@@ -1,8 +1,8 @@
 import { Request, Response } from "express";
 
 import { CustomError } from "@/domain/errors/custom-error";
-import { RegisterUseCase } from "@/application/use-cases/register.use-case";
-import { LoginUseCase } from "@/application/use-cases/login.use-case";
+import { RegisterUseCase } from "@/application/use-cases/restful/register.use-case";
+import { LoginUseCase } from "@/application/use-cases/restful/login.use-case";
 
 export class AuthController {
   constructor(

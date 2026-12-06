@@ -6,4 +6,10 @@ export class WsWebSocketRepository implements WebSocketRepository {
   get wss_instance() {
     return this.wss;
   }
+  public sendGlobalMessage = (message: string, excludedUsers?: string[]) => {
+    this.wss.clients.forEach((client) => {
+      if (excludedUsers?.includes(client.user!.id)) return;
+      client.send(message);
+    });
+  };
 }

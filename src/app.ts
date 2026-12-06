@@ -5,14 +5,15 @@ import { AppWebSocketServer } from "@/presentation/websockets/app-websocket-serv
 import { AppRoutes } from "@/presentation/rest/router";
 import { AuthRoutes } from "@/presentation/rest/auth/routes";
 import { AuthController } from "@/presentation/rest/auth/controller";
-import { RegisterUseCase } from "@/application/use-cases/register.use-case";
+import { RegisterUseCase } from "@/application/use-cases/restful/register.use-case";
 import { BycryptHasher, JwtProvider } from "@/infraestructure/services";
 import { initPostgres } from "@/config/init-postgres";
 import { PostgresUserRepository } from "@/infraestructure/repositories/postgres-user.repository";
 import { AuthMiddlewares } from "@/presentation/rest/auth/middlewares";
-import { LoginUseCase } from "@/application/use-cases/login.use-case";
+import { LoginUseCase } from "@/application/use-cases/restful/login.use-case";
 import { WebSocketController } from "@/presentation/websockets/controller";
 import { WsWebSocketRepository } from "@/infraestructure/repositories/ws-websocket.repository";
+import { UserLoggedUseCase } from "./application/use-cases/websocket/user-logged.use-case";
 
 const main = async () => {
   const { REST_PORT, WSS_PORT, ACCESS_TOKEN_DURATION, TOKEN_SECRET } =
@@ -55,8 +56,13 @@ const main = async () => {
     wss: webSocketRepository.wss_instance,
   });
 
+  const userLoggedUseCase = new UserLoggedUseCase({
+    webSocketRepository,
+  });
+
   const { chatNotifier: _chatNotifier } = new WebSocketController({
     wss: webSocketRepository.wss_instance,
+    userLoggedUseCase,
   });
 
   const appServer = new AppServer({
