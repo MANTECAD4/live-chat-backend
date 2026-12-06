@@ -24,6 +24,7 @@ export const WebSocketRequestSchema = z.discriminatedUnion("type", [
 
 export type WebSocketRequest = z.infer<typeof WebSocketRequestSchema>;
 export type LoginPayload = z.infer<typeof LoginPayloadSchema>;
+export type LogoutPayload = z.infer<typeof LogoutPayloadSchema>;
 //! RESPONSES
 export enum ResponseType {
   USER_LOGGED = "USER_LOGGED",

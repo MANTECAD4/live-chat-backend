@@ -1,5 +1,5 @@
 import { WebSocketRepository } from "@/domain/repositories/websocket.repository";
-import { WebSocketServer } from "ws";
+import WebSocket, { WebSocketServer } from "ws";
 
 export class WsWebSocketRepository implements WebSocketRepository {
   private readonly wss = new WebSocketServer({ noServer: true });
@@ -11,5 +11,17 @@ export class WsWebSocketRepository implements WebSocketRepository {
       if (excludedUsers?.includes(client.user!.id)) return;
       client.send(message);
     });
+  };
+  public deleteClient = (id: string) => {
+    let client: WebSocket | null = null;
+    this.wss.clients.forEach((ws) => {
+      if (ws.user!.id === id) {
+        client = ws;
+      }
+    });
+
+    if (client) {
+      this.wss.clients.delete(client);
+    }
   };
 }

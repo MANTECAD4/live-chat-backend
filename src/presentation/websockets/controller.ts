@@ -6,12 +6,14 @@ import {
   WebSocketRequestSchema,
   WebSocketResponseMessage,
 } from "@/application/dtos/websocket.dto";
+import { UserLeftUseCase } from "@/application/use-cases/websocket/user-left.use-case";
 import { UserLoggedUseCase } from "@/application/use-cases/websocket/user-logged.use-case";
 import WebSocket, { WebSocketServer } from "ws";
 
 interface Params {
   wss: WebSocketServer;
   userLoggedUseCase: UserLoggedUseCase;
+  userLeftUseCase: UserLeftUseCase;
 }
 
 export type ChatNotifier = (request: WebSocketRequest) => void;
@@ -19,10 +21,12 @@ export type ChatNotifier = (request: WebSocketRequest) => void;
 export class WebSocketController {
   private readonly wss: WebSocketServer;
   private readonly userLoggedUseCase: UserLoggedUseCase;
+  private readonly userLeftUseCase: UserLeftUseCase;
   constructor(params: Params) {
-    const { wss, userLoggedUseCase } = params;
+    const { wss, userLoggedUseCase, userLeftUseCase } = params;
     this.wss = wss;
     this.userLoggedUseCase = userLoggedUseCase;
+    this.userLeftUseCase = userLeftUseCase;
     this.configureWss();
   }
 
@@ -71,7 +75,7 @@ export class WebSocketController {
         break;
       }
       case RequestType.LOGOUT: {
-        this.handleLogout(request.payload);
+        await this.userLeftUseCase.execute(request.payload);
         break;
       }
     }
@@ -90,22 +94,22 @@ export class WebSocketController {
   //   });
   // };
 
-  private handleLogout = (payload: LoginPayload) => {
-    const userLoggedInMessage: WebSocketResponseMessage = {
-      type: ResponseType.USER_LOGGED_OUT,
-      payload,
-    };
+  // private handleLogout = (payload: LoginPayload) => {
+  //   const userLoggedInMessage: WebSocketResponseMessage = {
+  //     type: ResponseType.USER_LOGGED_OUT,
+  //     payload,
+  //   };
 
-    let senderWs: WebSocket | null = null;
-    this.wss.clients.forEach((client) => {
-      if (client.user!.id === payload.id) {
-        senderWs = client;
-        return;
-      }
-      client.send(JSON.stringify(userLoggedInMessage));
-    });
-    if (senderWs !== null) {
-      this.wss.clients.delete(senderWs);
-    }
-  };
+  //   let senderWs: WebSocket | null = null;
+  //   this.wss.clients.forEach((client) => {
+  //     if (client.user!.id === payload.id) {
+  //       senderWs = client;
+  //       return;
+  //     }
+  //     client.send(JSON.stringify(userLoggedInMessage));
+  //   });
+  //   if (senderWs !== null) {
+  //     this.wss.clients.delete(senderWs);
+  //   }
+  // };
 }

@@ -14,6 +14,7 @@ import { LoginUseCase } from "@/application/use-cases/restful/login.use-case";
 import { WebSocketController } from "@/presentation/websockets/controller";
 import { WsWebSocketRepository } from "@/infraestructure/repositories/ws-websocket.repository";
 import { UserLoggedUseCase } from "./application/use-cases/websocket/user-logged.use-case";
+import { UserLeftUseCase } from "@/application/use-cases/websocket/user-left.use-case";
 
 const main = async () => {
   const { REST_PORT, WSS_PORT, ACCESS_TOKEN_DURATION, TOKEN_SECRET } =
@@ -60,9 +61,14 @@ const main = async () => {
     webSocketRepository,
   });
 
+  const userLeftUseCase = new UserLeftUseCase({
+    webSocketRepository,
+  });
+
   const { chatNotifier: _chatNotifier } = new WebSocketController({
     wss: webSocketRepository.wss_instance,
     userLoggedUseCase,
+    userLeftUseCase,
   });
 
   const appServer = new AppServer({

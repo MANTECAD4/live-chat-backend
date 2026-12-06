@@ -3,4 +3,5 @@ export abstract class WebSocketRepository {
     message: string,
     excludedUsers?: string[],
   ) => void;
+  abstract deleteClient: (id: string) => void;
 }
