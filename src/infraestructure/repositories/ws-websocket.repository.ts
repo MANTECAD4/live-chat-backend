@@ -12,10 +12,19 @@ export class WsWebSocketRepository implements WebSocketRepository {
       client.send(message);
     });
   };
+
+  public sendPersonalMessage = (message: string, userId: string) => {
+    this.wss.clients.forEach((ws) => {
+      if (ws.user.id === userId) {
+        ws.send(message);
+      }
+    });
+  };
+
   public deleteClient = (id: string) => {
     let client: WebSocket | null = null;
     this.wss.clients.forEach((ws) => {
-      if (ws.user!.id === id) {
+      if (ws.user.id === id) {
         client = ws;
       }
     });
@@ -23,5 +32,13 @@ export class WsWebSocketRepository implements WebSocketRepository {
     if (client) {
       this.wss.clients.delete(client);
     }
+  };
+
+  public getActiveClients = (excludedIds?: string[]): string[] => {
+    const activeClients = Array.from(this.wss.clients.values()).map(
+      (ws) => ws.user.id,
+    );
+
+    return excludedIds ? activeClients.filter((id) => id) : activeClients;
   };
 }
