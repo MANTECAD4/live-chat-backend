@@ -29,6 +29,7 @@
     "typescript": "^7.0.2"
   },
   "dependencies": {
+    "@clerk/express": "^2.1.110",
     "@prisma/orm-postgres": "^8.0.0-rc.25",
     "bcryptjs": "^3.0.3",
     "cookie": "^2.0.2",
