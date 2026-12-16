@@ -4,6 +4,7 @@ import cors from "cors";
 import morgan from "morgan";
 import helmet from "helmet";
 import cookieParser from "cookie-parser";
+import { clerkMiddleware } from "@clerk/express";
 
 interface Params {
   port: number;
@@ -25,6 +26,7 @@ export class AppServer {
     this.app.use(morgan("dev"));
     this.app.use(helmet());
     this.app.use(cookieParser());
+    this.app.use(clerkMiddleware());
   }
 
   public setRoutes = (routes: Router) => {

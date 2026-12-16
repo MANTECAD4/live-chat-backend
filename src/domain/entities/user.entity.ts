@@ -10,6 +10,7 @@ import {
   JoinTable,
   PrimaryGeneratedColumn,
   DeleteDateColumn,
+  UpdateDateColumn,
 } from "typeorm";
 
 @Entity()
@@ -17,17 +18,23 @@ export class User {
   @PrimaryGeneratedColumn("uuid")
   id: string;
 
+  @Column({ unique: true, type: "varchar" })
+  clerkUserId: string;
+
   @Column({ length: 50, type: "varchar" })
-  name: string;
+  username: string;
+
+  @Column({ length: 50, type: "varchar" })
+  displayName: string;
 
   @Column({ type: "varchar" })
   email: string;
 
-  @Column({ type: "varchar" })
-  password: string;
-
   @CreateDateColumn({ type: "timestamp", name: "created_at" })
   createdAt: Date;
+
+  @UpdateDateColumn({ type: "timestamp", name: "updated_at" })
+  updatedAt: Date;
 
   @DeleteDateColumn({ name: "deleted_at" })
   deletedAt?: Date;
