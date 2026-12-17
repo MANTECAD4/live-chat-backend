@@ -17,17 +17,11 @@ export class AuthRoutes {
   public get routes(): Router {
     const router = Router();
 
-    router.post(
-      "/register",
-      [this.authMiddlewares.registerDataValidation],
-      this.controller.register,
+    router.get(
+      "/me",
+      this.authMiddlewares.validateAccessToken,
+      this.controller.getMeInfo,
     );
-    router.post(
-      "/login",
-      [this.authMiddlewares.loginDataValidation],
-      this.controller.login,
-    );
-    router.post("/logout", this.controller.logout);
 
     return router;
   }
