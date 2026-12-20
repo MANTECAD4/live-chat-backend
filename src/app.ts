@@ -8,13 +8,13 @@ import { UserController } from "@/presentation/rest/user/controller";
 import { JwtProvider } from "@/infraestructure/services";
 import { initPostgres } from "@/config/init-postgres";
 import { PostgresUserRepository } from "@/infraestructure/repositories/postgres-user.repository";
-import { UserMiddlewares } from "@/presentation/rest/user/middlewares";
 import { WebSocketController } from "@/presentation/websockets/controller";
 import { WsWebSocketRepository } from "@/infraestructure/repositories/ws-websocket.repository";
 import { UserLoggedUseCase } from "./application/use-cases/websocket/user-logged.use-case";
 import { UserLeftUseCase } from "@/application/use-cases/websocket/user-left.use-case";
 import { GetActiveUsersUseCase } from "@/application/use-cases/websocket/get-active-users.use-case";
-import { GetMeInfoUserCase } from "@/application/use-cases/restful/auth/get-me-info.use-case";
+import { GetMeInfoUserCase } from "@/application/use-cases/restful/user/get-me-info.use-case";
+import { AuthMiddlewares } from "@/presentation/auth/middlewares";
 
 const main = async () => {
   const { REST_PORT, WSS_PORT, TOKEN_SECRET } = getEnvs();
@@ -25,10 +25,8 @@ const main = async () => {
   const getMeInfoUseCase = new GetMeInfoUserCase({ userRepository });
   const userController = new UserController(getMeInfoUseCase);
 
-  const userMiddlewares = new UserMiddlewares();
   const userRoutes = new UserRoutes({
     controller: userController,
-    userMiddlewares,
   });
 
   const appRouter = new AppRoutes(userRoutes);
@@ -59,8 +57,11 @@ const main = async () => {
     getActiveUsersUseCase,
   });
 
+  const authMiddlewares = new AuthMiddlewares();
+
   const appServer = new AppServer({
     port: REST_PORT,
+    authMiddlewares,
   });
   appServer.setRoutes(appRouter.routes);
 
