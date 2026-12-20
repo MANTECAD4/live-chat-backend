@@ -6,7 +6,7 @@ export class AppRoutes {
 
   public get routes() {
     const routes = Router();
-    routes.use("/auth", this.authRoutes.routes);
+    routes.use("/api/auth", this.authRoutes.routes);
     return routes;
   }
 }
