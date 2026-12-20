@@ -3,12 +3,12 @@ import { getEnvs } from "@/config/envs";
 import { AppServer } from "@/presentation/rest/app-server";
 import { AppWebSocketServer } from "@/presentation/websockets/app-websocket-server";
 import { AppRoutes } from "@/presentation/rest/router";
-import { AuthRoutes } from "@/presentation/rest/auth/routes";
-import { AuthController } from "@/presentation/rest/auth/controller";
+import { UserRoutes } from "@/presentation/rest/user/routes";
+import { UserController } from "@/presentation/rest/user/controller";
 import { JwtProvider } from "@/infraestructure/services";
 import { initPostgres } from "@/config/init-postgres";
 import { PostgresUserRepository } from "@/infraestructure/repositories/postgres-user.repository";
-import { AuthMiddlewares } from "@/presentation/rest/auth/middlewares";
+import { UserMiddlewares } from "@/presentation/rest/user/middlewares";
 import { WebSocketController } from "@/presentation/websockets/controller";
 import { WsWebSocketRepository } from "@/infraestructure/repositories/ws-websocket.repository";
 import { UserLoggedUseCase } from "./application/use-cases/websocket/user-logged.use-case";
@@ -23,15 +23,15 @@ const main = async () => {
   const userRepository = new PostgresUserRepository();
 
   const getMeInfoUseCase = new GetMeInfoUserCase({ userRepository });
-  const authController = new AuthController(getMeInfoUseCase);
+  const userController = new UserController(getMeInfoUseCase);
 
-  const authMiddlewares = new AuthMiddlewares();
-  const authRoutes = new AuthRoutes({
-    controller: authController,
-    authMiddlewares,
+  const userMiddlewares = new UserMiddlewares();
+  const userRoutes = new UserRoutes({
+    controller: userController,
+    userMiddlewares,
   });
 
-  const appRouter = new AppRoutes(authRoutes);
+  const appRouter = new AppRoutes(userRoutes);
 
   const webSocketRepository = new WsWebSocketRepository();
   const appWebsocketServer = new AppWebSocketServer({

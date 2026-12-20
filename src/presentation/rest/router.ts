@@ -1,12 +1,12 @@
-import { AuthRoutes } from "@/presentation/rest/auth/routes";
+import { UserRoutes } from "@/presentation/rest/user/routes";
 import { Router } from "express";
 
 export class AppRoutes {
-  constructor(private readonly authRoutes: AuthRoutes) {}
+  constructor(private readonly userRoutes: UserRoutes) {}
 
   public get routes() {
     const routes = Router();
-    routes.use("/api/auth", this.authRoutes.routes);
+    routes.use("/api/users", this.userRoutes.routes);
     return routes;
   }
 }
