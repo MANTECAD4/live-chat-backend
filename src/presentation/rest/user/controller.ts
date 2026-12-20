@@ -4,7 +4,7 @@ import { CustomError } from "@/domain/errors/custom-error";
 import { GetMeInfoUserCase } from "@/application/use-cases/restful/auth/get-me-info.use-case";
 import { getAuth } from "@clerk/express";
 
-export class AuthController {
+export class UserController {
   constructor(private readonly getMeInfoUseCase: GetMeInfoUserCase) {}
 
   public getMeInfo = async (req: Request, res: Response) => {

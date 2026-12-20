@@ -2,7 +2,7 @@ import { CustomError, ErrorCodes } from "@/domain/errors/custom-error";
 import { getAuth } from "@clerk/express";
 import { NextFunction, Request, Response } from "express";
 
-export class AuthMiddlewares {
+export class UserMiddlewares {
   constructor() {}
 
   public validateAccessToken = async (
