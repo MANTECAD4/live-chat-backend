@@ -24,11 +24,14 @@ export class User {
   @Column({ length: 50, type: "varchar" })
   username: string;
 
-  @Column({ length: 50, type: "varchar" })
+  @Column({ length: 50, type: "varchar", name: "display_name" })
   displayName: string;
 
   @Column({ type: "varchar" })
   email: string;
+
+  @Column({ type: "varchar", name: "avatar_url", nullable: true })
+  avatarUrl: string | null;
 
   @CreateDateColumn({ type: "timestamp", name: "created_at" })
   createdAt: Date;

@@ -15,6 +15,8 @@ import { UserLeftUseCase } from "@/application/use-cases/websocket/user-left.use
 import { GetActiveUsersUseCase } from "@/application/use-cases/websocket/get-active-users.use-case";
 import { GetMeInfoUserCase } from "@/application/use-cases/restful/user/get-me-info.use-case";
 import { AuthMiddlewares } from "@/presentation/auth/middlewares";
+import { SetMeInfoUseCase } from "@/application/use-cases/restful/user/set-me-info.use-case";
+import { UserMiddlewares } from "./presentation/rest/user/middlewares";
 
 const main = async () => {
   const { REST_PORT, WSS_PORT, TOKEN_SECRET } = getEnvs();
@@ -23,10 +25,14 @@ const main = async () => {
   const userRepository = new PostgresUserRepository();
 
   const getMeInfoUseCase = new GetMeInfoUserCase({ userRepository });
-  const userController = new UserController(getMeInfoUseCase);
+  const setMeInfoUseCase = new SetMeInfoUseCase({ userRepository });
+
+  const userController = new UserController(getMeInfoUseCase, setMeInfoUseCase);
+  const userMiddlewares = new UserMiddlewares();
 
   const userRoutes = new UserRoutes({
     controller: userController,
+    userMiddlewares,
   });
 
   const appRouter = new AppRoutes(userRoutes);

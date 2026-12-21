@@ -1,7 +1,7 @@
 import { User } from "@/domain/entities/user.entity";
 import z from "zod";
 
-export type WebSocketPayload = Pick<User, "id" | "name" | "email">;
+export type WebSocketPayload = Pick<User, "id" | "displayName" | "email">;
 //! REQUESTS
 export enum RequestType {
   LOGIN = "LOGIN",
@@ -45,11 +45,11 @@ export enum ResponseType {
 export type WebSocketResponseMessage =
   | {
       type: ResponseType.USER_LOGGED;
-      payload: Pick<User, "id" | "name">;
+      payload: Pick<User, "id" | "displayName">;
     }
   | {
       type: ResponseType.USER_LOGGED_OUT;
-      payload: Pick<User, "id" | "name">;
+      payload: Pick<User, "id" | "displayName">;
     }
   | { type: ResponseType.ACTIVE_USERS; payload: { activeUsers: string[] } }
   | { type: ResponseType.ERROR; message: string };

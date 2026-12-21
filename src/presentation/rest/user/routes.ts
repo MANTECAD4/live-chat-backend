@@ -1,14 +1,18 @@
 import { Router } from "express";
 import { UserController } from "./controller";
+import { UserMiddlewares } from "./middlewares";
 
 interface ClassDependencies {
   controller: UserController;
+  userMiddlewares: UserMiddlewares;
 }
 
 export class UserRoutes {
   private readonly controller: UserController;
-  constructor({ controller }: ClassDependencies) {
+  private readonly userMiddlewares: UserMiddlewares;
+  constructor({ controller, userMiddlewares }: ClassDependencies) {
     this.controller = controller;
+    this.userMiddlewares = userMiddlewares;
   }
   public get routes(): Router {
     const router = Router();
@@ -18,7 +22,11 @@ export class UserRoutes {
 
       this.controller.getMeInfo,
     );
-    router.put("/me", this.controller.setMeInfo);
+    router.put(
+      "/me",
+      [this.userMiddlewares.setMeInfoDataValidation],
+      this.controller.setMeInfo,
+    );
 
     return router;
   }

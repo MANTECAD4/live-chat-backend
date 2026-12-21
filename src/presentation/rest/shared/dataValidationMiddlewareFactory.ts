@@ -28,6 +28,8 @@ export const dataValidationMiddlewareFactory = (
       return CustomError.handleError(error, req, res);
     }
 
+    console.log(result.data);
+
     switch (target) {
       case RequestValidationTarget.BODY:
         req.validatedBody = { ...req.validatedBody, ...result.data };
