@@ -3,12 +3,17 @@ import { Request, Response } from "express";
 import { GetMeInfoUserCase } from "@/application/use-cases/restful/user/get-me-info.use-case";
 import { getAuth } from "@clerk/express";
 import { SetMeInfoUseCase } from "@/application/use-cases/restful/user/set-me-info.use-case";
-import { RegisterUserDto } from "@/application/dtos/user.dtos";
+import {
+  CheckUsernameDto,
+  RegisterUserDto,
+} from "@/application/dtos/user.dtos";
+import { CheckUsernameUseCase } from "@/application/use-cases/restful/user/check-username.use-case";
 
 export class UserController {
   constructor(
     private readonly getMeInfoUseCase: GetMeInfoUserCase,
     private readonly setMeInfoUseCase: SetMeInfoUseCase,
+    private readonly checkUsernameUseCase: CheckUsernameUseCase,
   ) {}
 
   public getMeInfo = async (req: Request, res: Response) => {
@@ -28,5 +33,12 @@ export class UserController {
       message: "User registered successfully",
       ...result,
     });
+  };
+  public checkUsernameAvailability = async (req: Request, res: Response) => {
+    const submitedData = req.validatedBody;
+    const result = await this.checkUsernameUseCase.execute(
+      submitedData as CheckUsernameDto,
+    );
+    return res.json({ ...result });
   };
 }

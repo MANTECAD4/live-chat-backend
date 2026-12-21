@@ -17,6 +17,7 @@ import { GetMeInfoUserCase } from "@/application/use-cases/restful/user/get-me-i
 import { AuthMiddlewares } from "@/presentation/auth/middlewares";
 import { SetMeInfoUseCase } from "@/application/use-cases/restful/user/set-me-info.use-case";
 import { UserMiddlewares } from "./presentation/rest/user/middlewares";
+import { CheckUsernameUseCase } from "@/application/use-cases/restful/user/check-username.use-case";
 
 const main = async () => {
   const { REST_PORT, WSS_PORT, TOKEN_SECRET } = getEnvs();
@@ -26,8 +27,13 @@ const main = async () => {
 
   const getMeInfoUseCase = new GetMeInfoUserCase({ userRepository });
   const setMeInfoUseCase = new SetMeInfoUseCase({ userRepository });
+  const checkUserUseCase = new CheckUsernameUseCase({ userRepository });
 
-  const userController = new UserController(getMeInfoUseCase, setMeInfoUseCase);
+  const userController = new UserController(
+    getMeInfoUseCase,
+    setMeInfoUseCase,
+    checkUserUseCase,
+  );
   const userMiddlewares = new UserMiddlewares();
 
   const userRoutes = new UserRoutes({

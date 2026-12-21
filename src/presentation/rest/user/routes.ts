@@ -17,15 +17,18 @@ export class UserRoutes {
   public get routes(): Router {
     const router = Router();
 
-    router.get(
-      "/me",
+    router.get("/me", this.controller.getMeInfo);
 
-      this.controller.getMeInfo,
-    );
     router.put(
       "/me",
       [this.userMiddlewares.setMeInfoDataValidation],
       this.controller.setMeInfo,
+    );
+
+    router.post(
+      "/check-username",
+      [this.userMiddlewares.checkUsernameDataValidation],
+      this.controller.checkUsernameAvailability,
     );
 
     return router;

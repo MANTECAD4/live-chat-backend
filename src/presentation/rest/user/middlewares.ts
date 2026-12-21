@@ -1,4 +1,7 @@
-import { RegisterUserSchema } from "@/application/dtos/user.dtos";
+import {
+  CheckUsernameSchema,
+  RegisterUserSchema,
+} from "@/application/dtos/user.dtos";
 import {
   dataValidationMiddlewareFactory,
   RequestValidationTarget,
@@ -9,6 +12,11 @@ export class UserMiddlewares {
 
   public setMeInfoDataValidation = dataValidationMiddlewareFactory(
     RegisterUserSchema,
+    RequestValidationTarget.BODY,
+  );
+
+  public checkUsernameDataValidation = dataValidationMiddlewareFactory(
+    CheckUsernameSchema,
     RequestValidationTarget.BODY,
   );
 }
