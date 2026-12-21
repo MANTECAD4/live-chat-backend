@@ -23,6 +23,11 @@ export class PostgresUserRepository implements UserRepository {
     const user = await AppDataSource.manager.findOneBy(User, { email });
     return user;
   };
+
+  public getByUsername = async (username: string): Promise<User | null> => {
+    const user = await AppDataSource.manager.findOneBy(User, { username });
+    return user;
+  };
   public getByExternalId = async (id: string): Promise<User | null> => {
     const user = await AppDataSource.manager.findOneBy(User, {
       clerkUserId: id,

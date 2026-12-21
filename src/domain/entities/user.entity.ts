@@ -21,7 +21,7 @@ export class User {
   @Column({ unique: true, type: "varchar" })
   clerkUserId: string;
 
-  @Column({ length: 50, type: "varchar" })
+  @Column({ length: 50, type: "varchar", unique: true })
   username: string;
 
   @Column({ length: 50, type: "varchar", name: "display_name" })
