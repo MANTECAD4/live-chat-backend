@@ -1,27 +1,22 @@
-import { CustomError, ErrorCodes } from "@/domain/errors/custom-error";
-import { getAuth } from "@clerk/express";
-import { NextFunction, Request, Response } from "express";
+import {
+  CheckUsernameSchema,
+  RegisterUserSchema,
+} from "@/application/dtos/user.dtos";
+import {
+  dataValidationMiddlewareFactory,
+  RequestValidationTarget,
+} from "@/presentation/rest/shared/dataValidationMiddlewareFactory";
 
 export class UserMiddlewares {
   constructor() {}
 
-  public validateAccessToken = async (
-    req: Request,
-    res: Response,
-    next: NextFunction,
-  ) => {
-    const { isAuthenticated } = getAuth(req);
+  public setMeInfoDataValidation = dataValidationMiddlewareFactory(
+    RegisterUserSchema,
+    RequestValidationTarget.BODY,
+  );
 
-    if (!isAuthenticated) {
-      const error = CustomError.unauthorized({
-        title: "Unauthorized",
-        message: "Invalid credentials",
-        code: ErrorCodes.UNAUTHORIZED,
-        details: null,
-      });
-      return CustomError.handleError(error, req, res);
-    }
-
-    next();
-  };
+  public checkUsernameDataValidation = dataValidationMiddlewareFactory(
+    CheckUsernameSchema,
+    RequestValidationTarget.BODY,
+  );
 }

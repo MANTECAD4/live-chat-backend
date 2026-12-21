@@ -1,6 +1,6 @@
 import { Router } from "express";
 import { UserController } from "./controller";
-import { UserMiddlewares } from "@/presentation/rest/user/middlewares";
+import { UserMiddlewares } from "./middlewares";
 
 interface ClassDependencies {
   controller: UserController;
@@ -17,10 +17,18 @@ export class UserRoutes {
   public get routes(): Router {
     const router = Router();
 
-    router.get(
+    router.get("/me", this.controller.getMeInfo);
+
+    router.put(
       "/me",
-      this.userMiddlewares.validateAccessToken,
-      this.controller.getMeInfo,
+      [this.userMiddlewares.setMeInfoDataValidation],
+      this.controller.setMeInfo,
+    );
+
+    router.post(
+      "/check-username",
+      [this.userMiddlewares.checkUsernameDataValidation],
+      this.controller.checkUsernameAvailability,
     );
 
     return router;

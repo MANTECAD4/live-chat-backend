@@ -1,8 +1,9 @@
-import jwt, { VerifyErrors } from "jsonwebtoken";
+import jwt, { TokenExpiredError } from "jsonwebtoken";
 
-import { CustomError, ErrorCodes } from "../../domain/errors/custom-error";
+import { CustomError } from "@/domain/errors/custom-error";
 import { TokenProvider } from "@/domain/services/token-provider.service";
 import { AccessTokenPayload } from "@/application/dtos/token.dto";
+import { verifyJwtError } from "./verify-jwt-error.service";
 
 export class JwtProvider implements TokenProvider {
   constructor(private readonly secret: string) {}
@@ -19,14 +20,15 @@ export class JwtProvider implements TokenProvider {
       const tokenContent = jwt.verify(token, this.secret);
       return tokenContent as unknown as AccessTokenPayload;
     } catch (error) {
-      const { message } = error as VerifyErrors;
-      const customErrorInstance = CustomError.unauthorized({
-        title: "Invalid token",
-        message,
-        code: ErrorCodes.INVALID_TOKEN,
-        details: null,
-      });
-      throw customErrorInstance;
+      if (!verifyJwtError(error)) {
+        throw error;
+      }
+
+      const isExpired = error instanceof TokenExpiredError;
+      throw CustomError.unauthorized(
+        isExpired ? "Token expired" : "Invalid token",
+        error,
+      );
     }
   };
 }

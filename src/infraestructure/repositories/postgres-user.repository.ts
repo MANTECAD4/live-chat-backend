@@ -1,11 +1,15 @@
-import { RegisterDto } from "@/application/dtos/user.dtos";
+import { RegisterUserDto } from "@/application/dtos/user.dtos";
 import { AppDataSource } from "@/config/init-postgres";
 import { User } from "@/domain/entities/user.entity";
 import { UserRepository } from "@/domain/repositories/user.repository";
 
 export class PostgresUserRepository implements UserRepository {
-  public register = async (data: RegisterDto): Promise<User> => {
-    const user = AppDataSource.manager.create(User, { ...data });
+  public register = async (
+    clerkUserId: string,
+    data: RegisterUserDto,
+  ): Promise<User> => {
+    // @ts-expect-error avatarUrl types are not compatible for some reason
+    const user = AppDataSource.manager.create(User, { clerkUserId, ...data });
     await AppDataSource.manager.save(user);
     return user;
   };
@@ -17,6 +21,11 @@ export class PostgresUserRepository implements UserRepository {
 
   public getByEmail = async (email: string): Promise<User | null> => {
     const user = await AppDataSource.manager.findOneBy(User, { email });
+    return user;
+  };
+
+  public getByUsername = async (username: string): Promise<User | null> => {
+    const user = await AppDataSource.manager.findOneBy(User, { username });
     return user;
   };
   public getByExternalId = async (id: string): Promise<User | null> => {
