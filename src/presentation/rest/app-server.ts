@@ -6,6 +6,7 @@ import helmet from "helmet";
 import cookieParser from "cookie-parser";
 import { clerkMiddleware } from "@clerk/express";
 import { AuthMiddlewares } from "@/presentation/auth/middlewares";
+import { errorHandler } from "@/presentation/rest/shared/error-handler";
 
 interface Params {
   port: number;
@@ -34,6 +35,7 @@ export class AppServer {
 
   public setRoutes = (routes: Router) => {
     this.app.use(routes);
+    this.app.use(errorHandler);
   };
 
   public start = async () => {

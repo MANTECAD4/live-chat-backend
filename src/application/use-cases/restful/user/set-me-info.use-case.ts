@@ -14,8 +14,6 @@ export class SetMeInfoUseCase {
   }
 
   public execute = async (clerkUserId: string, data: RegisterUserDto) => {
-    const localUser = await this.userRepository.register(clerkUserId, data);
-
     const usernameExists = await this.userRepository.getByUsername(
       data.username,
     );
@@ -24,10 +22,11 @@ export class SetMeInfoUseCase {
       throw CustomError.badRequest({
         title: "Invalid username",
         message: `username ${data.username} is already used`,
-        code: ErrorCodes.UNAUTHORIZED,
-        details: null,
+        code: ErrorCodes.ALREADY_REGISTERED,
       });
     }
+
+    const localUser = await this.userRepository.register(clerkUserId, data);
 
     return {
       user: localUser,

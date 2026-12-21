@@ -13,22 +13,20 @@ export const dataValidationMiddlewareFactory = (
   mainErrorMsg: string,
   target: RequestValidationTarget,
 ) => {
-  return (req: Request, res: Response, next: NextFunction) => {
+  return (req: Request, _res: Response, next: NextFunction) => {
     const targetObject = req[target];
 
     const result = schema.safeParse(targetObject);
     if (!result.success) {
-      const error = CustomError.badRequest({
-        title: "Invalid data",
-        message: mainErrorMsg,
-        code: ErrorCodes.INVALID_DATA,
-        details: z.prettifyError(result.error),
-      });
-
-      return CustomError.handleError(error, req, res);
+      return next(
+        CustomError.badRequest({
+          title: "Invalid data",
+          message: mainErrorMsg,
+          code: ErrorCodes.INVALID_DATA,
+          details: z.prettifyError(result.error),
+        }),
+      );
     }
-
-    console.log(result.data);
 
     switch (target) {
       case RequestValidationTarget.BODY:

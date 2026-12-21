@@ -1,118 +1,49 @@
-import { Request, Response } from "express";
+export const ErrorCodes = {
+  UNAUTHORIZED: "UNAUTHORIZED",
+  INTERNAL_ERROR: "INTERNAL_ERROR",
+  EXPIRED_TOKEN: "EXPIRED_TOKEN",
+  INVALID_TOKEN: "INVALID_TOKEN",
+  ALREADY_REGISTERED: "ALREADY_REGISTERED",
+  INVALID_DATA: "INVALID_DATA",
+} as const;
 
-export enum ErrorCodes {
-  UNAUTHORIZED = "UNAUTHORIZED",
-  FORBIDDEN = "FORBIDDEN",
-  BAD_REQUEST = "BAD_REQUEST",
-  NOT_FOUND = "NOT_FOUND",
-  INTERNAL_ERROR = "INTERNAL_ERROR",
+export type ErrorCode = (typeof ErrorCodes)[keyof typeof ErrorCodes];
 
-  MALFORMED_ENTITY = "MALFORMED_ENTITY",
-
-  EXPIRED_TOKEN = "EXPIRED_TOKEN",
-  INVALID_TOKEN = "INVALID_TOKEN",
-
-  ALREADY_REGISTERED = "ALREADY_REGISTERED",
-  INVALID_DATA = "INVALID_DATA",
-
-  MISSING_SESSION = "MISSING_SESSION",
-  BAD_SESSION = "BAD_SESSION",
-  SESSION_REVOKED = "SESSION_REVOKED",
-}
-
-interface ErrorProps {
-  statusCode: number;
+export interface CustomErrorOptions {
   title: string;
   message: string;
-  code: ErrorCodes;
-  details: string | null;
+  code: ErrorCode;
+  details?: string | null;
+  cause?: unknown;
 }
 
 export class CustomError extends Error {
   public readonly statusCode: number;
   public readonly title: string;
-  public readonly message: string;
-  public readonly code: ErrorCodes;
-  private readonly details: string | null;
-  private constructor(props: ErrorProps) {
-    const { statusCode, title, message, code, details } = props;
-    super(message);
+  public readonly code: ErrorCode;
+  public readonly details: string | null;
+
+  private constructor(statusCode: number, options: CustomErrorOptions) {
+    super(
+      options.message,
+      options.cause === undefined ? undefined : { cause: options.cause },
+    );
+    this.name = "CustomError";
     this.statusCode = statusCode;
-    this.title = title;
-    this.message = message;
-    this.code = code;
-    this.details = details;
+    this.title = options.title;
+    this.code = options.code;
+    this.details = options.details ?? null;
   }
 
-  public static badRequest(props: Omit<ErrorProps, "statusCode">) {
-    const { title, message, details, code } = props;
-    return new CustomError({ statusCode: 400, message, code, title, details });
+  private static create(statusCode: number, options: CustomErrorOptions) {
+    return new CustomError(statusCode, options);
   }
-  public static unauthorized(props: Omit<ErrorProps, "statusCode">) {
-    const { title, message, details, code } = props;
-    return new CustomError({
-      statusCode: 401,
-      message,
-      code,
-      title,
-      details,
-    });
-  }
-  public static forbidden(props: Omit<ErrorProps, "statusCode">) {
-    const { title, message, details, code } = props;
-    return new CustomError({
-      statusCode: 403,
-      message,
-      code,
-      title,
-      details,
-    });
-  }
-  public static notFound(props: Omit<ErrorProps, "statusCode">) {
-    const { title, message, details, code } = props;
-    return new CustomError({
-      statusCode: 404,
-      message,
-      code,
-      title,
-      details,
-    });
-  }
-  // public static internalServerr(message: string, code: ErrorCodes) {
-  //   return new CustomError(500, message, code);
-  // }
 
-  public static handleError = (error: any, req: Request, res: Response) => {
-    if (error instanceof CustomError) {
-      return res.status(error.statusCode).json({
-        ok: false,
-        error: {
-          title: error.title,
-          message: error.message,
-          code: error.code,
-          details: error.details,
-        },
-      });
-    }
+  public static badRequest(options: CustomErrorOptions) {
+    return CustomError.create(400, options);
+  }
 
-    console.error({
-      message: error.message,
-      stack: error.stack,
-      method: req.method,
-      url: req.originalUrl,
-      userId: req.user?.sub.id,
-      "validated-body": req.validatedBody,
-      body: req.body,
-      "validated-params": req.validatedParams,
-      params: JSON.stringify(req.params),
-    });
-
-    return res.status(500).json({
-      ok: false,
-      error: {
-        message: "Internal server error",
-        code: ErrorCodes.INTERNAL_ERROR,
-      },
-    });
-  };
+  public static unauthorized(options: CustomErrorOptions) {
+    return CustomError.create(401, options);
+  }
 }
