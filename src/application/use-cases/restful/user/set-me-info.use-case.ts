@@ -1,5 +1,5 @@
 import { RegisterUserDto } from "@/application/dtos/user.dtos";
-import { CustomError, ErrorCodes } from "@/domain/errors/custom-error";
+import { CustomError } from "@/domain/errors/custom-error";
 import { UserRepository } from "@/domain/repositories/user.repository";
 
 interface Params {
@@ -19,11 +19,7 @@ export class SetMeInfoUseCase {
     );
 
     if (usernameExists) {
-      throw CustomError.badRequest({
-        title: "Invalid username",
-        message: `username ${data.username} is already used`,
-        code: ErrorCodes.ALREADY_REGISTERED,
-      });
+      throw CustomError.badRequest(`username ${data.username} is already used`);
     }
 
     const localUser = await this.userRepository.register(clerkUserId, data);

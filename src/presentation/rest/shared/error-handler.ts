@@ -1,20 +1,13 @@
 import { getAuth } from "@clerk/express";
 import { NextFunction, Request, Response } from "express";
-import {
-  CustomError,
-  ErrorCodes,
-  type ErrorCode,
-} from "@/domain/errors/custom-error";
+import { CustomError } from "@/domain/errors/custom-error";
 
 interface ErrorResponse {
   statusCode: number;
   body: {
     ok: false;
     error: {
-      title: string;
       message: string;
-      code: ErrorCode;
-      details: string | null;
     };
   };
 }
@@ -34,10 +27,7 @@ const toErrorResponse = (error: unknown): ErrorResponse => {
       body: {
         ok: false,
         error: {
-          title: error.title,
           message: error.message,
-          code: error.code,
-          details: error.details,
         },
       },
     };
@@ -48,10 +38,7 @@ const toErrorResponse = (error: unknown): ErrorResponse => {
     body: {
       ok: false,
       error: {
-        title: "Internal Server Error",
         message: "Internal server error",
-        code: ErrorCodes.INTERNAL_ERROR,
-        details: null,
       },
     },
   };

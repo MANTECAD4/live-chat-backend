@@ -1,4 +1,4 @@
-import { CustomError, ErrorCodes } from "@/domain/errors/custom-error";
+import { CustomError } from "@/domain/errors/custom-error";
 import { getAuth } from "@clerk/express";
 import { NextFunction, Request, Response } from "express";
 
@@ -11,13 +11,7 @@ export class AuthMiddlewares {
     const { isAuthenticated } = getAuth(req);
 
     if (!isAuthenticated) {
-      return next(
-        CustomError.unauthorized({
-          title: "Unauthorized",
-          message: "Invalid credentials",
-          code: ErrorCodes.UNAUTHORIZED,
-        }),
-      );
+      return next(CustomError.unauthorized("Invalid credentials"));
     }
 
     next();

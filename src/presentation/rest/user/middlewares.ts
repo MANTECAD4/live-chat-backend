@@ -9,7 +9,6 @@ export class UserMiddlewares {
 
   public setMeInfoDataValidation = dataValidationMiddlewareFactory(
     RegisterUserSchema,
-    "Invalid user data recieved",
     RequestValidationTarget.BODY,
   );
 }

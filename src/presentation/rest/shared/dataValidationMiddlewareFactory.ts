@@ -1,4 +1,4 @@
-import { CustomError, ErrorCodes } from "@/domain/errors/custom-error";
+import { CustomError } from "@/domain/errors/custom-error";
 import { NextFunction, Request, Response } from "express";
 import z, { ZodObject } from "zod";
 
@@ -10,7 +10,6 @@ export enum RequestValidationTarget {
 
 export const dataValidationMiddlewareFactory = (
   schema: ZodObject,
-  mainErrorMsg: string,
   target: RequestValidationTarget,
 ) => {
   return (req: Request, _res: Response, next: NextFunction) => {
@@ -18,14 +17,7 @@ export const dataValidationMiddlewareFactory = (
 
     const result = schema.safeParse(targetObject);
     if (!result.success) {
-      return next(
-        CustomError.badRequest({
-          title: "Invalid data",
-          message: mainErrorMsg,
-          code: ErrorCodes.INVALID_DATA,
-          details: z.prettifyError(result.error),
-        }),
-      );
+      return next(CustomError.badRequest(z.prettifyError(result.error)));
     }
 
     switch (target) {
