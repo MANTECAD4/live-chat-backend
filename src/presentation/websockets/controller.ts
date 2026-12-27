@@ -35,12 +35,12 @@ export class WebSocketController {
 
   private configureWss = () => {
     this.wss.on("connection", (ws) => {
-      console.log(`User ${ws.user?.name} connected`);
+      console.log(`User ${ws.user?.id} connected`);
       ws.on("close", () => {
-        console.log(`User ${ws.user?.name} disconnected`);
+        console.log(`User ${ws.user?.id} disconnected`);
         this.chatNotifier({
           type: RequestType.LOGOUT,
-          payload: { id: ws.user!.id, name: ws.user!.name },
+          payload: { id: ws.user!.id, name: ws.user!.id },
         });
       });
       ws.on("message", async (rawRequestMessage: string) => {

@@ -1,28 +1,26 @@
 import { WebSocketServer } from "ws";
 import http from "node:http";
 import * as cookie from "cookie";
-import { TokenProvider } from "@/domain/services/token-provider.service";
-import { AccessTokenPayloadSchema } from "@/application/dtos/token.dto";
-import { UserRepository } from "../../domain/repositories/user.repository";
+import { verifyToken } from "@clerk/express";
 interface Params {
   port: number;
   wss: WebSocketServer;
-  tokenProvider: TokenProvider;
-  userRepository: UserRepository;
+  authorizedParties: string[];
+  clerkSecret: string;
 }
 
 export class AppWebSocketServer {
   private readonly wss: WebSocketServer;
-  private readonly server: http.Server = http.createServer();
+  private readonly server: http.Server = http.createServer({});
   private readonly port: number;
-  private readonly tokenProvider: TokenProvider;
-  private readonly userRepository: UserRepository;
+  private readonly clerkSecret: string;
+  private readonly authorizedParties: string[];
 
   constructor(params: Params) {
-    const { port, tokenProvider, userRepository, wss } = params;
+    const { port, wss, authorizedParties, clerkSecret } = params;
     this.port = port;
-    this.tokenProvider = tokenProvider;
-    this.userRepository = userRepository;
+    this.clerkSecret = clerkSecret;
+    this.authorizedParties = authorizedParties;
     this.wss = wss;
     this.setWebSocketAuthentication();
   }
@@ -32,39 +30,19 @@ export class AppWebSocketServer {
       this.wss.handleUpgrade(req, socket, head, async (ws) => {
         try {
           if (!req.headers.cookie) {
-            socket.write("HTTP/1.1 401 Unauthorized\r\n\r\n");
-            socket.destroy();
-            return;
+            throw new Error("Missing cookies");
           }
 
-          const { accessToken } = cookie.parseCookie(req.headers.cookie);
-          if (!accessToken) {
-            socket.write("HTTP/1.1 401 Unauthorized\r\n\r\n");
-            socket.destroy();
-            return;
+          const { __session: token } = cookie.parseCookie(req.headers.cookie);
+          if (!token) {
+            throw new Error("Missing session cookie");
           }
+          const claims = await verifyToken(token, {
+            secretKey: this.clerkSecret,
+            authorizedParties: this.authorizedParties,
+          });
 
-          const payload = this.tokenProvider.validate(accessToken);
-
-          const result = AccessTokenPayloadSchema.safeParse(payload);
-
-          if (!result.success) {
-            socket.write("HTTP/1.1 401 Unauthorized\r\n\r\n");
-            socket.destroy();
-            return;
-          }
-
-          const existingUser = await this.userRepository.getById(
-            result.data.sub.id,
-          );
-
-          if (!existingUser) {
-            socket.write("HTTP/1.1 401 Unauthorized\r\n\r\n");
-            socket.destroy();
-            return;
-          }
-
-          ws.user = result.data.sub;
+          ws.user = { id: claims.sub };
 
           this.wss.emit("connection", ws, req);
         } catch (error) {
