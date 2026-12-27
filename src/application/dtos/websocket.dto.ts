@@ -6,7 +6,7 @@ export type WebSocketPayload = Pick<User, "id" | "displayName" | "email">;
 export enum RequestType {
   LOGIN = "LOGIN",
   LOGOUT = "LOGOUT",
-  GET_ACTIVE_USERS = "GET_ACTIVE_USERS",
+  GET_ALL_USERS = "GET_ALL_USERS",
 }
 
 export const LoginPayloadSchema = z.object({ id: z.uuid(), name: z.string() });
@@ -23,7 +23,7 @@ export const WebSocketRequestSchema = z.discriminatedUnion("type", [
     payload: LogoutPayloadSchema,
   }),
   z.object({
-    type: z.literal(RequestType.GET_ACTIVE_USERS),
+    type: z.literal(RequestType.GET_ALL_USERS),
     payload: GetActiveClientsPayloadSchema,
   }),
 ]);
@@ -38,9 +38,11 @@ export type GetActiveClientsPayload = z.infer<
 export enum ResponseType {
   USER_LOGGED = "USER_LOGGED",
   USER_LOGGED_OUT = "USER_LOGGED_OUT",
-  ACTIVE_USERS = "ACTIVE_USERS",
+  ALL_USERS = "ALL_USERS",
   ERROR = "ERROR",
 }
+
+type UserWithConnectionStatus = User & { isOnline: boolean };
 
 export type WebSocketResponseMessage =
   | {
@@ -51,7 +53,10 @@ export type WebSocketResponseMessage =
       type: ResponseType.USER_LOGGED_OUT;
       payload: Pick<User, "id" | "displayName">;
     }
-  | { type: ResponseType.ACTIVE_USERS; payload: { activeUsers: string[] } }
+  | {
+      type: ResponseType.ALL_USERS;
+      payload: { users: UserWithConnectionStatus[] };
+    }
   | { type: ResponseType.ERROR; message: string };
 
 export interface WebSocketResponse {
