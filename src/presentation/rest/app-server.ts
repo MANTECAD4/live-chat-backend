@@ -11,6 +11,7 @@ import { errorHandler } from "@/presentation/rest/shared/error-handler";
 interface Params {
   port: number;
   authMiddlewares: AuthMiddlewares;
+  authorizedParties: string[];
 }
 
 export class AppServer {
@@ -18,18 +19,16 @@ export class AppServer {
   public readonly port: number;
 
   constructor(params: Params) {
-    const { port, authMiddlewares } = params;
+    const { port, authMiddlewares, authorizedParties } = params;
     this.port = port;
 
     this.app.use(express.json());
     this.app.use(express.urlencoded({ extended: true }));
-    this.app.use(
-      cors({ origin: ["http://localhost:5173"], credentials: true }),
-    );
+    this.app.use(cors({ origin: authorizedParties, credentials: true }));
     this.app.use(morgan("dev"));
     this.app.use(helmet());
     this.app.use(cookieParser());
-    this.app.use(clerkMiddleware());
+    this.app.use(clerkMiddleware({ authorizedParties }));
     this.app.use(authMiddlewares.validateAccessToken);
   }
 

@@ -5,7 +5,6 @@ import { AppWebSocketServer } from "@/presentation/websockets/app-websocket-serv
 import { AppRoutes } from "@/presentation/rest/router";
 import { UserRoutes } from "@/presentation/rest/user/routes";
 import { UserController } from "@/presentation/rest/user/controller";
-import { JwtProvider } from "@/infraestructure/services";
 import { initPostgres } from "@/config/init-postgres";
 import { PostgresUserRepository } from "@/infraestructure/repositories/postgres-user.repository";
 import { WebSocketController } from "@/presentation/websockets/controller";
@@ -20,9 +19,9 @@ import { UserMiddlewares } from "./presentation/rest/user/middlewares";
 import { CheckUsernameUseCase } from "@/application/use-cases/restful/user/check-username.use-case";
 
 const main = async () => {
-  const { REST_PORT, WSS_PORT, TOKEN_SECRET } = getEnvs();
+  const { REST_PORT, WSS_PORT, CLERK_SECRET_KEY, AUTHORIZED_PARTIES } =
+    getEnvs();
 
-  const tokenProvider = new JwtProvider(TOKEN_SECRET);
   const userRepository = new PostgresUserRepository();
 
   const getMeInfoUseCase = new GetMeInfoUserCase({ userRepository });
@@ -46,9 +45,9 @@ const main = async () => {
   const webSocketRepository = new WsWebSocketRepository();
   const appWebsocketServer = new AppWebSocketServer({
     port: WSS_PORT,
-    tokenProvider,
-    userRepository,
     wss: webSocketRepository.wss_instance,
+    authorizedParties: AUTHORIZED_PARTIES,
+    clerkSecret: CLERK_SECRET_KEY,
   });
 
   const userLoggedUseCase = new UserLoggedUseCase({
@@ -74,6 +73,7 @@ const main = async () => {
   const appServer = new AppServer({
     port: REST_PORT,
     authMiddlewares,
+    authorizedParties: AUTHORIZED_PARTIES,
   });
   appServer.setRoutes(appRouter.routes);
 
