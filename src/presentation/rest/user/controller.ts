@@ -2,7 +2,7 @@ import { Request, Response } from "express";
 
 import { GetMeInfoUserCase } from "@/application/use-cases/restful/user/get-me-info.use-case";
 import { getAuth } from "@clerk/express";
-import { SetMeInfoUseCase } from "@/application/use-cases/restful/user/set-me-info.use-case";
+import { RegisterUseCase } from "@/application/use-cases/restful/user/register.use-case";
 import {
   CheckUsernameDto,
   RegisterUserDto,
@@ -12,7 +12,7 @@ import { CheckUsernameUseCase } from "@/application/use-cases/restful/user/check
 export class UserController {
   constructor(
     private readonly getMeInfoUseCase: GetMeInfoUserCase,
-    private readonly setMeInfoUseCase: SetMeInfoUseCase,
+    private readonly registerUseCase: RegisterUseCase,
     private readonly checkUsernameUseCase: CheckUsernameUseCase,
   ) {}
 
@@ -22,10 +22,10 @@ export class UserController {
     return res.json({ ...result });
   };
 
-  public setMeInfo = async (req: Request, res: Response) => {
+  public register = async (req: Request, res: Response) => {
     const { userId } = getAuth(req);
     const submitedData = req.validatedBody!;
-    const result = await this.setMeInfoUseCase.execute(
+    const result = await this.registerUseCase.execute(
       userId!,
       submitedData as RegisterUserDto,
     );

@@ -6,7 +6,7 @@ interface Params {
   userRepository: UserRepository;
 }
 
-export class SetMeInfoUseCase {
+export class RegisterUseCase {
   private readonly userRepository: UserRepository;
   constructor(params: Params) {
     const { userRepository } = params;
