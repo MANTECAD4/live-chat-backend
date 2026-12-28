@@ -39,6 +39,8 @@ export class WsWebSocketRepository implements WebSocketRepository {
       (ws) => ws.user.id,
     );
 
-    return excludedIds ? activeClients.filter((id) => id) : activeClients;
+    return excludedIds
+      ? activeClients.filter((id) => !excludedIds.includes(id))
+      : activeClients;
   };
 }

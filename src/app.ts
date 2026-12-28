@@ -11,7 +11,7 @@ import { WebSocketController } from "@/presentation/websockets/controller";
 import { WsWebSocketRepository } from "@/infraestructure/repositories/ws-websocket.repository";
 import { UserLoggedUseCase } from "./application/use-cases/websocket/user-logged.use-case";
 import { UserLeftUseCase } from "@/application/use-cases/websocket/user-left.use-case";
-import { GetActiveUsersUseCase } from "@/application/use-cases/websocket/get-active-users.use-case";
+import { GetUsersUseCase } from "@/application/use-cases/websocket/get-users.use-case";
 import { GetMeInfoUserCase } from "@/application/use-cases/restful/user/get-me-info.use-case";
 import { AuthMiddlewares } from "@/presentation/auth/middlewares";
 import { SetMeInfoUseCase } from "@/application/use-cases/restful/user/set-me-info.use-case";
@@ -48,6 +48,7 @@ const main = async () => {
     wss: webSocketRepository.wss_instance,
     authorizedParties: AUTHORIZED_PARTIES,
     clerkSecret: CLERK_SECRET_KEY,
+    userRepository,
   });
 
   const userLoggedUseCase = new UserLoggedUseCase({
@@ -57,15 +58,16 @@ const main = async () => {
   const userLeftUseCase = new UserLeftUseCase({
     webSocketRepository,
   });
-  const getActiveUsersUseCase = new GetActiveUsersUseCase({
+  const getUsersUseCase = new GetUsersUseCase({
     webSocketRepository,
+    userRepository,
   });
 
   const { chatNotifier: _chatNotifier } = new WebSocketController({
     wss: webSocketRepository.wss_instance,
     userLoggedUseCase,
     userLeftUseCase,
-    getActiveUsersUseCase,
+    getUsersUseCase: getUsersUseCase,
   });
 
   const authMiddlewares = new AuthMiddlewares();

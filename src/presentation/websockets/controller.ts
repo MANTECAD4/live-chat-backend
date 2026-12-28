@@ -2,8 +2,8 @@ import {
   RequestType,
   WebSocketRequest,
   WebSocketRequestSchema,
-} from "@/application/dtos/websocket.dto";
-import { GetActiveUsersUseCase } from "@/application/use-cases/websocket/get-active-users.use-case";
+} from "@/application/dtos/ws-request.dto";
+import { GetUsersUseCase } from "@/application/use-cases/websocket/get-users.use-case";
 import { UserLeftUseCase } from "@/application/use-cases/websocket/user-left.use-case";
 import { UserLoggedUseCase } from "@/application/use-cases/websocket/user-logged.use-case";
 import { WebSocketServer } from "ws";
@@ -13,7 +13,7 @@ interface Params {
   wss: WebSocketServer;
   userLoggedUseCase: UserLoggedUseCase;
   userLeftUseCase: UserLeftUseCase;
-  getActiveUsersUseCase: GetActiveUsersUseCase;
+  getUsersUseCase: GetUsersUseCase;
 }
 
 export type ChatNotifier = (request: WebSocketRequest) => void;
@@ -22,14 +22,13 @@ export class WebSocketController {
   private readonly wss: WebSocketServer;
   private readonly userLoggedUseCase: UserLoggedUseCase;
   private readonly userLeftUseCase: UserLeftUseCase;
-  private readonly getActiveUsersUseCase: GetActiveUsersUseCase;
+  private readonly getUsersUseCase: GetUsersUseCase;
   constructor(params: Params) {
-    const { wss, userLoggedUseCase, userLeftUseCase, getActiveUsersUseCase } =
-      params;
+    const { wss, userLoggedUseCase, userLeftUseCase, getUsersUseCase } = params;
     this.wss = wss;
     this.userLoggedUseCase = userLoggedUseCase;
     this.userLeftUseCase = userLeftUseCase;
-    this.getActiveUsersUseCase = getActiveUsersUseCase;
+    this.getUsersUseCase = getUsersUseCase;
     this.configureWss();
   }
 
@@ -40,7 +39,7 @@ export class WebSocketController {
         console.log(`User ${ws.user?.id} disconnected`);
         this.chatNotifier({
           type: RequestType.LOGOUT,
-          payload: { id: ws.user!.id, name: ws.user!.id },
+          payload: { id: ws.user!.id, displayName: ws.user!.id },
         });
       });
       ws.on("message", async (rawRequestMessage: string) => {
@@ -83,8 +82,11 @@ export class WebSocketController {
         await this.userLeftUseCase.execute(request.payload);
         break;
       }
-      case RequestType.GET_ACTIVE_USERS: {
-        await this.getActiveUsersUseCase.execute(request.payload);
+      case RequestType.GET_ALL_USERS: {
+        await this.getUsersUseCase.execute(request.payload);
+        break;
+      }
+      case RequestType.REGISTER: {
         break;
       }
     }

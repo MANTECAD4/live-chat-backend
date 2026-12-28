@@ -1,8 +1,8 @@
+import { LoginPayload } from "@/application/dtos/ws-request.dto";
 import {
-  LoginPayload,
   ResponseType,
   WebSocketResponseMessage,
-} from "@/application/dtos/websocket.dto";
+} from "@/application/dtos/ws-response.dto";
 import { WebSocketRepository } from "@/domain/repositories/websocket.repository";
 
 interface Params {

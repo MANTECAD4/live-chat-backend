@@ -2,26 +2,31 @@ import { WebSocketServer } from "ws";
 import http from "node:http";
 import * as cookie from "cookie";
 import { verifyToken } from "@clerk/express";
+import { UserRepository } from "@/domain/repositories/user.repository";
 interface Params {
   port: number;
   wss: WebSocketServer;
   authorizedParties: string[];
   clerkSecret: string;
+  userRepository: UserRepository;
 }
 
 export class AppWebSocketServer {
   private readonly wss: WebSocketServer;
   private readonly server: http.Server = http.createServer({});
+  private readonly userRepository: UserRepository;
   private readonly port: number;
   private readonly clerkSecret: string;
   private readonly authorizedParties: string[];
 
   constructor(params: Params) {
-    const { port, wss, authorizedParties, clerkSecret } = params;
+    const { port, wss, authorizedParties, clerkSecret, userRepository } =
+      params;
     this.port = port;
     this.clerkSecret = clerkSecret;
     this.authorizedParties = authorizedParties;
     this.wss = wss;
+    this.userRepository = userRepository;
     this.setWebSocketAuthentication();
   }
 
@@ -42,7 +47,15 @@ export class AppWebSocketServer {
             authorizedParties: this.authorizedParties,
           });
 
-          ws.user = { id: claims.sub };
+          const localUser = await this.userRepository.getByExternalId(
+            claims.sub,
+          );
+
+          if (!localUser) {
+            throw new Error("Missing local account");
+          }
+
+          ws.user = { clerkUserId: claims.sub, id: localUser.id };
 
           this.wss.emit("connection", ws, req);
         } catch (error) {
