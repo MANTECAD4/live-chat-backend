@@ -15,7 +15,16 @@ export class PostgresUserRepository implements UserRepository {
   };
 
   public getAll = async (): Promise<User[]> => {
-    const users = await AppDataSource.manager.find(User);
+    const users = await AppDataSource.manager.find(User, {
+      select: {
+        email: true,
+        id: true,
+        username: true,
+        displayName: true,
+        avatarUrl: true,
+        createdAt: true,
+      },
+    });
     return users;
   };
 

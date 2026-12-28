@@ -2,7 +2,7 @@ import {
   RequestType,
   WebSocketRequest,
   WebSocketRequestSchema,
-} from "@/application/dtos/websocket.dto";
+} from "@/application/dtos/ws-request.dto";
 import { GetUsersUseCase } from "@/application/use-cases/websocket/get-users.use-case";
 import { UserLeftUseCase } from "@/application/use-cases/websocket/user-left.use-case";
 import { UserLoggedUseCase } from "@/application/use-cases/websocket/user-logged.use-case";
@@ -39,7 +39,7 @@ export class WebSocketController {
         console.log(`User ${ws.user?.id} disconnected`);
         this.chatNotifier({
           type: RequestType.LOGOUT,
-          payload: { id: ws.user!.id, name: ws.user!.id },
+          payload: { id: ws.user!.id, displayName: ws.user!.id },
         });
       });
       ws.on("message", async (rawRequestMessage: string) => {
@@ -84,6 +84,9 @@ export class WebSocketController {
       }
       case RequestType.GET_ALL_USERS: {
         await this.getUsersUseCase.execute(request.payload);
+        break;
+      }
+      case RequestType.REGISTER: {
         break;
       }
     }

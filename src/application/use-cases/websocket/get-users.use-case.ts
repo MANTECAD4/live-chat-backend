@@ -1,8 +1,8 @@
+import { GetActiveClientsPayload } from "@/application/dtos/ws-request.dto";
 import {
-  GetActiveClientsPayload,
   ResponseType,
   WebSocketResponseMessage,
-} from "@/application/dtos/websocket.dto";
+} from "@/application/dtos/ws-response.dto";
 import { UserRepository } from "@/domain/repositories/user.repository";
 import { WebSocketRepository } from "@/domain/repositories/websocket.repository";
 
