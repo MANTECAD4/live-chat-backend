@@ -20,9 +20,9 @@ export class UserRoutes {
     router.get("/me", this.controller.getMeInfo);
 
     router.put(
-      "/me",
+      "/register",
       [this.userMiddlewares.setMeInfoDataValidation],
-      this.controller.setMeInfo,
+      this.controller.register,
     );
 
     router.post(
