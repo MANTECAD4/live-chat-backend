@@ -15,15 +15,15 @@ export class UserLoggedUseCase {
     this.webSocketRepository = webSocketRepository;
   }
 
-  public execute = async (payload: LoginPayload) => {
+  public execute = async (user: LoginPayload) => {
     const userLoggedInMessage: WebSocketResponseMessage = {
       type: ResponseType.USER_LOGGED,
-      payload,
+      payload: { user },
     };
 
     this.webSocketRepository.sendGlobalMessage(
       JSON.stringify(userLoggedInMessage),
-      [payload.id],
+      [user.id],
     );
   };
 }

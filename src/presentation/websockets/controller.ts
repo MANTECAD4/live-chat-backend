@@ -3,9 +3,11 @@ import {
   WebSocketRequest,
   WebSocketRequestSchema,
 } from "@/application/dtos/ws-request.dto";
-import { GetUsersUseCase } from "@/application/use-cases/websocket/get-users.use-case";
-import { UserLeftUseCase } from "@/application/use-cases/websocket/user-left.use-case";
-import { UserLoggedUseCase } from "@/application/use-cases/websocket/user-logged.use-case";
+import { GetUsersUseCase } from "@/application/use-cases/websocket/user/get-users.use-case";
+import { UserLeftUseCase } from "@/application/use-cases/websocket/user/user-left.use-case";
+import { UserLoggedUseCase } from "@/application/use-cases/websocket/user/user-logged.use-case";
+import { UserRegisteredUseCase } from "@/application/use-cases/websocket/user/user-registered.use-case";
+import { Notifier } from "@/domain/services/notifier.service";
 import { WebSocketServer } from "ws";
 import z from "zod";
 
@@ -14,21 +16,28 @@ interface Params {
   userLoggedUseCase: UserLoggedUseCase;
   userLeftUseCase: UserLeftUseCase;
   getUsersUseCase: GetUsersUseCase;
+  userRegisteredUseCase: UserRegisteredUseCase;
 }
-
-export type ChatNotifier = (request: WebSocketRequest) => void;
 
 export class WebSocketController {
   private readonly wss: WebSocketServer;
   private readonly userLoggedUseCase: UserLoggedUseCase;
   private readonly userLeftUseCase: UserLeftUseCase;
   private readonly getUsersUseCase: GetUsersUseCase;
+  private readonly userRegisteredUseCase: UserRegisteredUseCase;
   constructor(params: Params) {
-    const { wss, userLoggedUseCase, userLeftUseCase, getUsersUseCase } = params;
+    const {
+      wss,
+      userLoggedUseCase,
+      userLeftUseCase,
+      getUsersUseCase,
+      userRegisteredUseCase,
+    } = params;
     this.wss = wss;
     this.userLoggedUseCase = userLoggedUseCase;
     this.userLeftUseCase = userLeftUseCase;
     this.getUsersUseCase = getUsersUseCase;
+    this.userRegisteredUseCase = userRegisteredUseCase;
     this.configureWss();
   }
 
@@ -68,7 +77,7 @@ export class WebSocketController {
     });
   };
 
-  public chatNotifier: ChatNotifier = async (request: WebSocketRequest) => {
+  public chatNotifier: Notifier = async (request: WebSocketRequest) => {
     await this.handleMessage(request);
   };
 
@@ -87,6 +96,7 @@ export class WebSocketController {
         break;
       }
       case RequestType.REGISTER: {
+        await this.userRegisteredUseCase.execute(request.payload);
         break;
       }
     }

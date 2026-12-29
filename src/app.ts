@@ -9,14 +9,15 @@ import { initPostgres } from "@/config/init-postgres";
 import { PostgresUserRepository } from "@/infraestructure/repositories/postgres-user.repository";
 import { WebSocketController } from "@/presentation/websockets/controller";
 import { WsWebSocketRepository } from "@/infraestructure/repositories/ws-websocket.repository";
-import { UserLoggedUseCase } from "./application/use-cases/websocket/user-logged.use-case";
-import { UserLeftUseCase } from "@/application/use-cases/websocket/user-left.use-case";
-import { GetUsersUseCase } from "@/application/use-cases/websocket/get-users.use-case";
+import { UserLoggedUseCase } from "./application/use-cases/websocket/user/user-logged.use-case";
+import { UserLeftUseCase } from "@/application/use-cases/websocket/user/user-left.use-case";
+import { GetUsersUseCase } from "@/application/use-cases/websocket/user/get-users.use-case";
 import { GetMeInfoUserCase } from "@/application/use-cases/restful/user/get-me-info.use-case";
 import { AuthMiddlewares } from "@/presentation/auth/middlewares";
 import { RegisterUseCase } from "@/application/use-cases/restful/user/register.use-case";
 import { UserMiddlewares } from "./presentation/rest/user/middlewares";
 import { CheckUsernameUseCase } from "@/application/use-cases/restful/user/check-username.use-case";
+import { UserRegisteredUseCase } from "@/application/use-cases/websocket/user/user-registered.use-case";
 
 const main = async () => {
   const { REST_PORT, WSS_PORT, CLERK_SECRET_KEY, AUTHORIZED_PARTIES } =
@@ -24,24 +25,7 @@ const main = async () => {
 
   const userRepository = new PostgresUserRepository();
 
-  const getMeInfoUseCase = new GetMeInfoUserCase({ userRepository });
-  const registerUseCase = new RegisterUseCase({ userRepository });
-  const checkUserUseCase = new CheckUsernameUseCase({ userRepository });
-
-  const userController = new UserController(
-    getMeInfoUseCase,
-    registerUseCase,
-    checkUserUseCase,
-  );
-  const userMiddlewares = new UserMiddlewares();
-
-  const userRoutes = new UserRoutes({
-    controller: userController,
-    userMiddlewares,
-  });
-
-  const appRouter = new AppRoutes(userRoutes);
-
+  //!WEBSOCKETS
   const webSocketRepository = new WsWebSocketRepository();
   const appWebsocketServer = new AppWebSocketServer({
     port: WSS_PORT,
@@ -63,12 +47,36 @@ const main = async () => {
     userRepository,
   });
 
-  const { chatNotifier: _chatNotifier } = new WebSocketController({
+  const userRegisteredUseCase = new UserRegisteredUseCase({
+    webSocketRepository,
+  });
+
+  const { chatNotifier: notifier } = new WebSocketController({
     wss: webSocketRepository.wss_instance,
     userLoggedUseCase,
     userLeftUseCase,
-    getUsersUseCase: getUsersUseCase,
+    getUsersUseCase,
+    userRegisteredUseCase,
   });
+
+  //!REST API
+  const getMeInfoUseCase = new GetMeInfoUserCase({ userRepository });
+  const registerUseCase = new RegisterUseCase({ userRepository, notifier });
+  const checkUserUseCase = new CheckUsernameUseCase({ userRepository });
+
+  const userController = new UserController(
+    getMeInfoUseCase,
+    registerUseCase,
+    checkUserUseCase,
+  );
+  const userMiddlewares = new UserMiddlewares();
+
+  const userRoutes = new UserRoutes({
+    controller: userController,
+    userMiddlewares,
+  });
+
+  const appRouter = new AppRoutes(userRoutes);
 
   const authMiddlewares = new AuthMiddlewares();
 
@@ -79,6 +87,7 @@ const main = async () => {
   });
   appServer.setRoutes(appRouter.routes);
 
+  //! SERVER INIT
   await initPostgres();
   appWebsocketServer.start();
   appServer.start();

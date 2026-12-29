@@ -13,15 +13,15 @@ type UserWithConnectionStatus = User & { isOnline: boolean };
 export type WebSocketResponseMessage =
   | {
       type: ResponseType.USER_LOGGED;
-      payload: Pick<User, "id" | "displayName">;
+      payload: { user: Pick<User, "id" | "displayName"> };
     }
   | {
       type: ResponseType.USER_REGISTERED;
-      payload: Omit<User, "clerkUserId" | "deletedAt">;
+      payload: { user: Omit<User, "clerkUserId" | "deletedAt"> };
     }
   | {
       type: ResponseType.USER_LOGGED_OUT;
-      payload: Pick<User, "id" | "displayName">;
+      payload: { user: Pick<User, "id" | "displayName"> };
     }
   | {
       type: ResponseType.ALL_USERS;

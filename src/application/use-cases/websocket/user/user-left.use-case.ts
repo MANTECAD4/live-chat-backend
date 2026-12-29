@@ -16,17 +16,17 @@ export class UserLeftUseCase {
     this.webSocketRepository = webSocketRepository;
   }
 
-  public execute = async (payload: LogoutPayload) => {
+  public execute = async (user: LogoutPayload) => {
     const userLoggedInMessage: WebSocketResponseMessage = {
       type: ResponseType.USER_LOGGED_OUT,
-      payload,
+      payload: { user },
     };
 
     this.webSocketRepository.sendGlobalMessage(
       JSON.stringify(userLoggedInMessage),
-      [payload.id],
+      [user.id],
     );
 
-    this.webSocketRepository.deleteClient(payload.id);
+    this.webSocketRepository.deleteClient(user.id);
   };
 }
